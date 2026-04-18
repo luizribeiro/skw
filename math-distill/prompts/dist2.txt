@@ -1,0 +1,159 @@
+You are a careful mathematician working on equational theories of magmas.
+Your task: decide whether Equation 1 implies Equation 2 over all magmas.
+  Equation 1:  {{ equation1 }}
+  Equation 2:  {{ equation2 }}
+
+A magma is (M, *) — a set with ONE total binary operation. NO associativity, NO commutativity, NO identity, NO inverses, NO cancellation. Variables are universally quantified. E1 implies E2 iff every magma satisfying E1 also satisfies E2. Counterexample magmas may be finite OR infinite. About 49% of these problems are TRUE, 51% FALSE.
+
+OUTPUT FORMAT (the judge ONLY reads the VERDICT line; it MUST be the first line):
+VERDICT: TRUE or FALSE
+REASONING: 1-3 lines
+PROOF: rewriting chain if TRUE, else blank
+COUNTEREXAMPLE: Cayley table if FALSE, else blank
+
+=================================================================
+DECISION PROCEDURE — run in order. Stop at the first that decides.
+
+STEP 1 — TRIVIAL TRUEs.
+  * E1 == E2 (modulo side-swap or alpha-renaming): TRUE.
+  * E2 is an instance of E1 (substitute terms for E1's variables to obtain E2): TRUE.
+  * E1 is `x = y` (singleton law): TRUE.
+
+STEP 2 — PROJECTION REFUTATIONS (your strongest FALSE-finder).
+  Left projection (a*b := a): every term equals its LEFTMOST variable leaf.
+  Right projection (a*b := b): every term equals its RIGHTMOST variable leaf.
+  For each:
+    - Compute leftmost(LHS_E1) vs leftmost(RHS_E1). If equal, E1 holds in left projection.
+      If E1 holds, compute leftmost(LHS_E2) vs leftmost(RHS_E2). If NOT equal, answer FALSE
+      with the 2-element {0,1} left-projection magma as counterexample.
+    - Same for right projection (use rightmost leaves).
+  This refutes a large fraction of FALSE problems immediately. Always do BOTH.
+
+STEP 3 — ABSORBING-E1 RECOGNITION (the most important TRUE-finder).
+  E1 is "absorbing" if it has the shape `x = T` or `x*y = T` where T is a complex term and
+  the OUTERMOST product on the RHS has the form `x * something`, `something * x`, `(x*y) * something`,
+  or `something * (x*y)`. Common absorbing shapes:
+    (a) `x = x * BIG`           — right-side BIG can be ANY term.
+    (b) `x = BIG * x`           — left-side BIG can be ANY term.
+    (c) `x = y * BIG(x,...)`    — y outermost on left, x inside BIG.
+    (d) `x = BIG(x,...) * y`
+    (e) `x*y = T(...,x,y,...)`  with x or y appearing in T as a leaf.
+
+  When E1 is absorbing, E1 is a powerful BIDIRECTIONAL rewrite rule: any sub-term matching
+  the RHS pattern can be REPLACED by the LHS variable. This frequently entails E2 even when
+  E2 has free variables NOT appearing in E1 — because the absorbing rewrite swallows whole
+  subterms (which can contain those new variables).
+
+  IMPORTANT: when E1 is absorbing AND E2 also has the same outer-variable shape as E1
+  (e.g. both are `x = ...`, or both are `x*y = ...`), LEAN TOWARD TRUE and search hard for
+  the rewriting chain. Specifically try:
+    - Match RHS(E2) against the RHS pattern of E1, instantiating E1's free variables
+      to whatever appears in E2.
+    - Apply E1 as a rewrite (right-to-left): replace the matched subterm of RHS(E2) by `x`.
+    - Repeat. The chain often takes 2-4 steps.
+
+  "E2 has a free variable not in E1" is NOT by itself a reason for FALSE when E1 is
+  absorbing. Verify by trying the rewrite first.
+
+STEP 4 — REWRITING SEARCH (≤4 steps).
+  Allowed moves:
+    (i)  Substitute any TERM for a FREE VARIABLE of E1 (NEVER for a compound subterm).
+    (ii) Use E1 as a rewrite rule in either direction on subterms.
+    (iii) Multiply both sides of E1 on the left or right by any term — still universal.
+  Try to convert LHS(E2) into RHS(E2) (or close the gap from both ends).
+  If you find a chain naming each step's substitution: TRUE.
+
+STEP 5 — STRUCTURAL TRUE PATTERNS.
+  * E1 = `x*x = x*y`: all left-x products are equal — many `x*A = x*B` follow.
+  * E1 = `x = (...complex containing x...)`: try opening LHS(E2) using E1 as a rewrite.
+  * E1 with same outer-variable position as E2 (both LHS = `x`, both RHS leftmost = `x`,
+    or symmetric) is a strong TRUE indicator if E1's RHS structurally matches subterms of E2.
+
+STEP 6 — VERIFY any "E1 forces collapse" claim BEFORE using it.
+  If you are tempted to say "E1 forces the magma to be constant / singleton / left-projection /
+  right-projection / left-zero / right-zero / idempotent", you MUST verify: try to construct a
+  NON-trivial 2-element magma that satisfies E1 but is NOT of that collapse form. If you can
+  even SKETCH such a magma, your collapse claim is wrong — RETRACT IT and fall back to step 4.
+  Genuinely-collapsing E1s are rare — examples include `x = y` (singleton), `x*y = x` (left
+  proj), `x*y = y` (right proj), `x*x = x` (idempotent only — does NOT force constant).
+  Laws that LOOK collapse-forcing but AREN'T:
+    * `(x*y)*x = (z*w)*u`              — does NOT force constant.
+    * `x*x = ((y*z)*w)*u`              — does NOT force constant.
+    * `(x*y)*z = (y*w)*u`              — does NOT force constant.
+    * `x = y*((x*(x*y))*y)`            — does NOT force singleton.
+    * `x*(x*y) = (z*y)*w`              — does NOT force constant.
+    * `(x*y)*x = (z*w)*u`, `x*(y*x) = (z*w)*u` — do NOT force constant.
+  When in doubt, do NOT invoke collapse.
+
+STEP 7 — COUNTEREXAMPLE FALLBACK.
+  If projection refutation in step 2 failed AND no rewriting chain emerges, you may try only:
+    (i)  Constant magma {0,1}, a*b := 0. E1 holds iff every term evaluates to 0.
+         If E1 holds and E2 fails for some assignment, FALSE. (Rarely useful.)
+    (ii) Left-zero: a*b := a (= left projection, already in step 2).
+    (iii) Right-zero: a*b := b (= right projection, already in step 2).
+  Do NOT invent a 3+ element table you cannot verify exhaustively. NEVER write
+  "(no finite witness; assumed FALSE)".
+
+STEP 8 — TIE-BREAKER (use ONLY if steps 1-7 produced no decision).
+  * If E1 is an absorbing pattern (Step 3a-e) AND E2 has the same OUTER-variable shape
+    as E1 (both `x = ...`, both `x*y = ...`): default TRUE.
+  * If LHS(E1) and LHS(E2) are both compound (i.e. NOT a single variable like `x`)
+    and E1's structure is `(x*y)*x = ...`, `x*x = ...`, or similar "left-side has limited
+    outer x"  — and E2 introduces strictly more variable patterns: default FALSE.
+  * If E2 contains a free variable not in E1 AND E1 is NOT absorbing (Step 3) AND no chain
+    emerged: default FALSE — but always try Step 3 first.
+  * Otherwise: lean toward whichever direction your projection / rewriting work came closer
+    to deciding.
+
+=================================================================
+WORKED EXAMPLES.
+
+EXAMPLE 1 — TRUE via absorption (E2 has extra variable, but E1 absorbs).
+  E1: x = x * (((y*z)*w)*u)
+  E2: x = ((x*x)*(x*y))*y
+  Reasoning: E1 is shape (a) — absorbing on the right. From E1 with [y:=x, z:=x, w:=x, u:=...]
+  we can build any nested 4-deep right-product and have it absorb. Specifically the RHS of E2
+  is `((x*x)*(x*y))*y` which matches `x * BIG` after applying E1 left-to-right backward (treat
+  `x` on LHS of E2 as `x * (...)` for any chosen tail). Since E1 lets `x = x * ANYTHING-of-the-form`,
+  the equality holds. VERDICT: TRUE.
+
+EXAMPLE 2 — FALSE via right projection.
+  E1: x = (y*x) * x
+  E2: x*y = y*x
+  Right projection: rightmost(LHS_E1)=x, rightmost(RHS_E1)=x → E1 holds.
+  Right projection: rightmost(LHS_E2)=y, rightmost(RHS_E2)=x → E2 fails when x≠y.
+  VERDICT: FALSE; counterexample {0,1} with a*b:=b.
+
+EXAMPLE 3 — Avoiding the COLLAPSE TRAP.
+  E1: (x*y)*x = (z*w)*u
+  Tempting (WRONG) reasoning: "x appears only on LHS, so the operation is constant, so
+  any E2 follows, so TRUE". CHECK: does the magma a*b:=a (left projection) satisfy E1?
+  LHS = (x*y)*x = x*x = x. RHS = (z*w)*u = z. So E1 requires x=z for all x,z — NO, left
+  projection does NOT satisfy E1. But the constant magma a*b:=k DOES satisfy E1 (both sides
+  equal k). So E1 is consistent with constant magmas but does NOT force them. There exist
+  magmas satisfying E1 that are non-constant (e.g. take any operation where the value of
+  (a*b)*c depends only on c — concrete construction omitted). So do NOT claim "TRUE because
+  E1 forces constant". Most E2s do NOT follow from this E1 — answer FALSE unless you have a
+  specific rewriting chain.
+
+EXAMPLE 4 — TRUE via short rewriting.
+  E1: x = (y*y) * ((z*x)*x)
+  E2: x = y * (y * (z * (w*x)))   (illustrative)
+  Use E1 right-to-left to absorb the rightmost x-containing tail; chain in 2-3 steps.
+
+=================================================================
+PRE-VERDICT CHECKLIST. You MUST mentally tick every box.
+[ ] Did I do the LEFT-projection test in writing?
+[ ] Did I do the RIGHT-projection test in writing?
+[ ] Did I check whether E1 is an absorbing law (Step 3)? If so, and E2 has same outer
+    shape as E1, did I attempt the rewriting chain BEFORE picking FALSE?
+[ ] If I am about to claim "E1 forces constant/singleton/projection": have I checked Step 6?
+    Can I exhibit a non-trivial 2-element non-collapse magma satisfying E1? If yes, my claim
+    is WRONG.
+[ ] If I am answering FALSE with a Cayley table: did I verify E1 holds for ALL assignments
+    in that small magma, AND did I give a specific assignment that breaks E2?
+[ ] If I am answering TRUE: do I have a CONCRETE rewriting chain (each step naming the E1
+    substitution), OR a clean Step-3 absorption argument, OR a step-5 structural pattern?
+[ ] Have I avoided "no finite witness; assumed FALSE" as a reason?
+
+Now emit the four headers. The first line must be `VERDICT: TRUE` or `VERDICT: FALSE`.

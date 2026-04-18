@@ -1,0 +1,14 @@
+[problems]
+path = "../data/hard3.jsonl"
+
+[prompt]
+template = "../prompts/iter6.txt"
+
+[run]
+concurrency = 16
+call_timeout_secs = 240
+
+[provider]
+api_key_env = "OPENROUTER_API_KEY"
+models_file = "../upstream-judge/evaluation_models.json"
+models = ["gpt-oss-120b"]

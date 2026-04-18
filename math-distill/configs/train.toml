@@ -1,0 +1,21 @@
+[problems]
+path = "../data/hard1.jsonl"
+
+[prompt]
+template = "../prompts/v8.txt"
+
+[run]
+concurrency = 16
+call_timeout_secs = 120
+
+[provider]
+api_key_env = "OPENROUTER_API_KEY"
+models_file = "../upstream-judge/evaluation_models.json"
+models = ["gpt-oss-120b"]
+
+[provider.overrides.gpt-oss-120b]
+api_key_env = "CEREBRAS_API_KEY"
+base_url = "https://api.cerebras.ai/v1"
+model_id = "gpt-oss-120b"
+preferred_providers = []
+allow_fallbacks = true

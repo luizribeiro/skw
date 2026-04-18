@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from rich.console import Console
@@ -60,6 +61,7 @@ def inspect_file(
     model: str | None = None,
     problem_id: str | None = None,
     limit: int | None = None,
+    grep: str | None = None,
 ) -> int:
     if not path.exists():
         console.print(f"[red]no such file: {path}[/]")
@@ -72,11 +74,17 @@ def inspect_file(
             if line:
                 records.append(json.loads(line))
 
+    grep_re = re.compile(grep, re.IGNORECASE) if grep else None
+
     def keep(r: dict) -> bool:
         if model and r.get("model") != model:
             return False
         if problem_id and r.get("problem_id") != problem_id:
             return False
+        if grep_re is not None:
+            haystack = " ".join(str(r.get(k, "")) for k in ("reason", "response_text", "equation1", "equation2"))
+            if not grep_re.search(haystack):
+                return False
         if filter_mode == "all":
             return True
         if filter_mode == "errors":

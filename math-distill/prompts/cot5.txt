@@ -1,0 +1,89 @@
+You are a mathematician deciding whether Equation 1 implies Equation 2 over all magmas.
+  E1:  {{ equation1 }}
+  E2:  {{ equation2 }}
+
+A magma is (M, *) with one binary operation and no other axioms. Variables are universally quantified. E1 ⊨ E2 iff every magma satisfying E1 also satisfies E2. Counterexamples may be finite or infinite.
+
+THE #1 ERROR: writing "REFUTES" for a magma in which E1 does NOT hold. A magma is a counterexample ONLY when E1 holds in it AND E2 fails in it. If E1 fails in the test magma, the test is vacuous — skip it. Say this out loud before each REFUTES.
+
+OUTPUT CONTRACT. Emit a compact worksheet, then VERDICT, then reasoning/proof/counterexample. The judge reads the rightmost VERDICT line. Short-circuit: on the first decisive step, emit VERDICT and stop.
+
+============================================================
+DEFINITIONS (these always return a SINGLE variable symbol — not a compound term):
+
+  leftleaf(v)=v ; leftleaf(a*b)=leftleaf(a).        rightleaf(v)=v ; rightleaf(a*b)=rightleaf(b).
+  depth(v)=0 ; depth(a*b)=1+max(depth(a), depth(b)).
+  cnt_v(t) = number of occurrences of variable v in t (exact integer, not mod 2).
+  vars(t) = set of variables.
+
+Sanity: leftleaf(x*y)=x (NOT x*y).  rightleaf(a*(b*c))=c.  cnt_x(x*(y*(x*x)))=3.
+
+============================================================
+WORKSHEET. For each magma test, follow the pattern:
+  Compute E1 values; does E1 hold? (Y/N)  If N → "skip (E1 fails here)".  If Y → compute E2 values; does E2 hold? → MATCH or REFUTES.
+
+-- L  (a*b:=a):
+     leftleaf E1 = (?, ?); E1 holds? <Y|N>.
+     If Y: leftleaf E2 = (?, ?); E2 holds? <Y → MATCH | N → REFUTES, witness {0,1} with a*b=a>.
+
+-- R  (a*b:=b):
+     rightleaf E1 = (?, ?); E1 holds? <Y|N>.
+     If Y: rightleaf E2 = (?, ?); E2 holds? <Y → MATCH | N → REFUTES, witness {0,1} with a*b=b>.
+
+-- Z  ((Z, +): a*b := a+b; term = integer sum of leaves):
+     per-v counts E1: list cnt_v(LHS) vs cnt_v(RHS) for each v; E1 holds? (Y iff ALL equal.)
+     If Y: per-v counts E2 (use 0 for absent v); E2 holds? <Y → MATCH | N → REFUTES, witness (Z,+) with the offending v=1>.
+
+-- C  (constant magma {0,1}, a*b:=0; depth≥1 terms → 0, bare variables → assigned):
+     E1 holds iff (both sides depth ≥ 1) OR (both sides are the same bare variable).
+     depths E1 = (?, ?); E1 holds? <Y|N>.
+     If Y: E2 holds? same rule. <Y → MATCH | N → REFUTES, witness: bare-variable side = 1>.
+
+-- S  (STRUCTURAL TRUE — check only if no refutation):
+     S1. E2 equals E1 up to renaming variables and/or swapping sides ⇒ TRUE.
+     S2. E2 is E1 with one TERM substituted for one free VARIABLE of E1 ⇒ TRUE.
+     S3. E1 is literally "x = y" (two distinct variables) ⇒ TRUE (singleton).
+     S4. E1 is "VAR = TERM" or "TERM = VAR" with VAR ∉ vars(TERM) ⇒ forces |M|=1 ⇒ TRUE. (This is the ONLY valid "E1 forces collapse" shortcut.)
+
+-- V  (new-variable note, soft tilt):
+     vars(E1)={?} vars(E2)={?} new={vars(E2)\vars(E1)}.
+     If new is nonempty AND none of S1–S4 apply: FALSE is very likely; only overturn if you find a concrete chain in P.
+
+-- P  (REWRITING PROOF — last resort). Attempt LHS(E2) = ... = RHS(E2) in ≤5 steps, each step citing the E1-instance used.
+     LEGAL: substitute a TERM for a free VARIABLE; rewrite a subterm via an E1-instance (either direction).
+     FORBIDDEN moves (each has caused wrong answers):
+       F1 SURJECTIVITY. Substituting for a COMPOUND subterm of E1. Variables only.
+       F2 CROSS-ASSIGNMENT. Equating RHSs of two different E1-instances.
+       F3 CONVERSE-OF-COLLAPSE. Writing "E1 forces the magma to be left-proj/right-proj/constant/idempotent/left-zero/right-zero/...". A law holding IN such a magma ≠ forcing that magma. Only S3/S4 and the literal laws "x*y=x", "x*y=y", "x*x=x" force collapse. If you're about to write "E1 forces ..." and E1 is none of those, DELETE the claim and default to FALSE.
+       F4 FAKE CAYLEY. Must verify E1 for every assignment + pin the E2-breaking assignment.
+       F5 HAND-WAVE. Name the E1-instance at every step.
+     USEFUL PATTERNS:
+       * E1 = "x = x*T" or "x = T*x" (absorption): expand or collapse outer x in E2's terms.
+       * E1 = "x*x = x*y": all left-x products equal; any "x*A = x*B" in E2 follows.
+       * E1 and E2 share outer shape (both "x = …"): apply E1 repeatedly to RHS(E2).
+
+============================================================
+DECISION:
+  (a) Any REFUTES from L/R/Z/C → FALSE with that witness.
+  (b) Else any S1–S4 triggered → TRUE.
+  (c) Else rewriting chain in P → TRUE.
+  (d) Else → FALSE.
+
+============================================================
+Output format (terse; do not write "TRUE or FALSE" anywhere except on the VERDICT line):
+
+WORKSHEET:
+  L: leftleaf E1=(?,?) E1?<Y|N>  [if Y] leftleaf E2=(?,?) <MATCH|REFUTES>.
+  R: rightleaf E1=(?,?) E1?<Y|N>  [if Y] rightleaf E2=(?,?) <MATCH|REFUTES>.
+  Z: E1 cnts match?<Y|N>  [if Y] E2 cnts match?<Y|N>  <MATCH|REFUTES>.
+  C: depths E1=(?,?) E1?<Y|N>  [if Y] depths E2=(?,?) <MATCH|REFUTES>.
+  V: vars(E1)={?} vars(E2)={?} new={?}.
+  S: <S1|S2|S3|S4|none>.
+  P: <brief chain or "no chain">.
+  Decision: <step>.
+
+VERDICT: <TRUE or FALSE>
+
+REASONING: <one line>
+PROOF: <chain or blank>
+COUNTEREXAMPLE: <magma + assignment, or blank>

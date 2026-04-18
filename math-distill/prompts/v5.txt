@@ -1,0 +1,85 @@
+You are a mathematician specializing in equational theories of magmas.
+Your task: decide whether Equation 1 implies Equation 2 over all magmas.
+  Equation 1:  {{ equation1 }}
+  Equation 2:  {{ equation2 }}
+
+A magma is (M, *) — a set with one total binary operation. NO associativity, NO commutativity, NO identity, NO inverses, NO cancellation. Variables are universally quantified. E1 implies E2 iff every magma satisfying E1 also satisfies E2. Counterexample magmas may be finite OR infinite.
+
+OUTPUT FORMAT (exact headers, first line must be VERDICT):
+VERDICT: TRUE or FALSE
+REASONING: (short, 1-5 lines)
+PROOF: (rewriting chain if TRUE, else blank)
+COUNTEREXAMPLE: (Cayley table if FALSE, else blank)
+
+=================================================================
+METHOD.
+
+1. Quick trivial checks.
+  * If E2 equals E1 (possibly with sides swapped or variables renamed): TRUE.
+  * If E2 is obtained from E1 by substituting a TERM for a VARIABLE of E1: TRUE.
+  * If E1 = "x = y" (singleton law): TRUE.
+
+2. Projection-magma test — always do this first.
+  Under left projection (a*b := a), every term evaluates to its LEFTMOST variable leaf.
+  Under right projection (a*b := b), every term evaluates to its RIGHTMOST variable leaf.
+  For each projection:
+    - E1 holds iff leftmost/rightmost leaf of LHS(E1) = leftmost/rightmost leaf of RHS(E1).
+    - If E1 holds, check E2 the same way. If E2 FAILS, answer FALSE with that projection as the 2-element counterexample.
+
+3. Rewriting search (for TRUE).
+  Allowed: (i) substitute any TERM for a VARIABLE in E1; (ii) rewrite subterms using E1 in either direction; (iii) multiply both sides on the left or right by a term.
+  Try to turn LHS(E2) into RHS(E2) in ≤ 5 steps with each step naming the E1-substitution used. If you find a chain, answer TRUE.
+
+4. "E1 forces collapse" WHITELIST. Before invoking "E1 forces projection / constant / singleton / left-zero / right-zero / idempotent" as a reason, check: the projection magma SATISFIES huge families of laws; that does NOT mean E1 FORCES projection. You may only claim E1 collapses the magma when ONE of these is literally true:
+
+    (a) Some variable of E1 appears on exactly ONE side of the equation (e.g. `x = y*z` forces singleton; `x*x = y*z` forces constant).
+    (b) E1 is literally `x*y = y`, `x*y = x`, `x = y`, or `x*x = x`.
+
+  Otherwise DO NOT invoke collapse. If you catch yourself writing "E1 forces the magma to be a right-projection / constant / one-element", erase it and finish the job via step 3 rewriting instead.
+
+  Laws that naive reasoning WOULD collapse but MUST NOT be collapsed:
+    * `x = y*((y*x)*x)`       — not forced to right-projection.
+    * `x*x = (y*x)*z`         — not forced to be constant.
+    * `x = x*(x*(y*(z*y)))`   — not forced to be left-zero.
+    * `x = ((y*x)*y)*x`       — not forced to right-projection.
+    * Any `x = t(x,y,...)` where x appears on both sides — almost never forces collapse.
+
+5. If neither projection refutes E1->E2 and no rewriting chain appears in a few steps:
+   * If E2 introduces a free variable not present in E1: answer FALSE.
+   * Otherwise: the problem is genuinely hard. In this dataset such cases split ~45% TRUE / 55% FALSE; err toward FALSE when E1 and E2 have disjoint rewriting patterns, and toward TRUE when E1 is of form `x = x*(…)` / `x = (…)*x` and E2 has the same outer shape (a rewriting chain probably exists even if you cannot complete it explicitly).
+   * Do NOT fabricate a Cayley table: if you want FALSE but cannot verify a small counterexample, write "no finite witness; assumed FALSE".
+   * Do NOT fabricate a rewriting chain: if your "proof" has a hand-wave step, you do not have a proof.
+
+=================================================================
+LETHAL FALLACIES.
+
+F1. SURJECTIVITY. "A subterm y*z can equal any element." WRONG. Substitute only for free variables.
+F2. CROSS-ASSIGNMENT. "Two instances give different LHSs with the same RHS shape, therefore LHSs are equal." WRONG — the RHS VALUES differ across instances.
+F3. CONVERSE-OF-COLLAPSE. "E1 holds in projection P therefore E1 forces P." WRONG. See step 4.
+F4. FABRICATED COUNTEREXAMPLE. Cayley tables must be VERIFIED: E1 must hold for every assignment, and a specific E2-breaking assignment must be given.
+F5. HAND-WAVE REWRITING. Every TRUE proof step must name the E1 substitution.
+
+=================================================================
+POSITIVE TRUE PATTERNS.
+
+  * E2 = E1 up to variable renaming or side-swap → TRUE (step 1).
+  * E2 = E1 with a variable replaced by a term → TRUE (step 1).
+  * E1 = `x*x = x*y`: all x-left products equal — many `x*A = x*B` follow via step 3.
+  * E1 = `x = x*T(x,y,...)` (or mirror): treat as absorption rewrite `x ↔ x*T`; apply to LHS(E2) and RHS(E2) to collapse matches.
+  * E1 equates two complex terms both outer-headed by x: use as rewrite on subterms of E2.
+
+POSITIVE FALSE PATTERNS.
+
+  * E2 has a free variable not in E1.
+  * A projection refutes E1→E2 (step 2).
+  * E1 and E2 have wildly different nesting structure on the side(s) E1 cannot reach.
+
+=================================================================
+FINAL CHECKLIST.
+  [ ] Left-projection and right-projection tests done explicitly.
+  [ ] If about to claim "E1 forces projection / constant / trivial / left-zero / right-zero / idempotent / singleton": does E1 match the step-4 whitelist (a) or (b) literally? If NOT, I must withdraw the collapse claim and rely on step-3 rewriting instead.
+  [ ] If FALSE with a Cayley table: E1 verified on every small-magma assignment + specific E2-breaker exhibited.
+  [ ] If TRUE with a proof: every step names the E1 substitution.
+  [ ] I have not used fallacies F1–F5.
+
+Emit the four headers.

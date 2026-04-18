@@ -69,7 +69,8 @@ def render_summary_table(summaries: dict[str, ModelSummary]) -> Table:
     table.add_column("Model", style="bold")
     table.add_column("Acc", justify="right")
     table.add_column("Correct", justify="right")
-    table.add_column("Parsed", justify="right")
+    table.add_column("T-rec", justify="right")
+    table.add_column("F-rec", justify="right")
     table.add_column("Errors", justify="right", style="red")
     table.add_column("Tokens/out", justify="right", style="dim")
     table.add_column("Median", justify="right", style="dim")
@@ -81,7 +82,8 @@ def render_summary_table(summaries: dict[str, ModelSummary]) -> Table:
             s.model,
             f"[{acc_style}]{s.accuracy * 100:5.1f}%[/]",
             f"{s.correct}/{s.total}",
-            f"{s.parsed}/{s.total}",
+            f"{s.true_recall * 100:5.1f}%",
+            f"{s.false_recall * 100:5.1f}%",
             str(s.errors),
             f"{s.avg_tokens_out:6.0f}",
             f"{s.median_latency:5.1f}s",

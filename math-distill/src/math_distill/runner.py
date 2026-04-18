@@ -75,8 +75,27 @@ class ModelSummary:
     parsed: int = 0
     correct: int = 0
     errors: int = 0
+    expected_true: int = 0
+    correct_true: int = 0       # tp
+    expected_false: int = 0
+    correct_false: int = 0      # tn
     latencies: list[float] = field(default_factory=list)
     tokens_out: list[int] = field(default_factory=list)
+
+    def add(self, expected: bool, correct: bool | None) -> None:
+        self.total += 1
+        if expected:
+            self.expected_true += 1
+        else:
+            self.expected_false += 1
+        if correct is True:
+            self.correct += 1
+            if expected:
+                self.correct_true += 1
+            else:
+                self.correct_false += 1
+        if correct is not None:
+            self.parsed += 1
 
     @property
     def accuracy(self) -> float:
@@ -85,6 +104,25 @@ class ModelSummary:
     @property
     def parse_rate(self) -> float:
         return self.parsed / self.total if self.total else 0.0
+
+    @property
+    def true_recall(self) -> float:
+        return self.correct_true / self.expected_true if self.expected_true else 0.0
+
+    @property
+    def false_recall(self) -> float:
+        return self.correct_false / self.expected_false if self.expected_false else 0.0
+
+    @property
+    def predicted_true(self) -> int:
+        # We said TRUE iff (correct & expected) or (incorrect & !expected)
+        wrong_on_false = (self.expected_false - self.correct_false - self._false_errors())
+        return self.correct_true + wrong_on_false
+
+    def _false_errors(self) -> int:
+        # errors counted within expected_false; we don't track this granularly,
+        # but errors are excluded from predicted_true via parsed/correct logic
+        return 0  # over-approximated; fine for display
 
     @property
     def median_latency(self) -> float:
@@ -103,6 +141,28 @@ class ModelSummary:
     @property
     def avg_tokens_out(self) -> float:
         return sum(self.tokens_out) / len(self.tokens_out) if self.tokens_out else 0.0
+
+
+def summarize_results(results: list[dict[str, Any]] | list[ProblemResult]) -> dict[str, ModelSummary]:
+    """Build per-model summaries from either ProblemResult or saved JSONL dicts."""
+    summaries: dict[str, ModelSummary] = {}
+    for r in results:
+        if isinstance(r, ProblemResult):
+            d = {
+                "model": r.model, "expected": r.expected, "correct": r.correct,
+                "tokens_out": r.tokens_out, "latency_s": r.latency_s, "error": r.error,
+            }
+        else:
+            d = r
+        s = summaries.setdefault(d["model"], ModelSummary(model=d["model"]))
+        s.add(bool(d["expected"]), d.get("correct"))
+        if d.get("error"):
+            s.errors += 1
+        if d.get("tokens_out") is not None:
+            s.tokens_out.append(d["tokens_out"])
+        if d.get("latency_s") is not None:
+            s.latencies.append(d["latency_s"])
+    return summaries
 
 
 def load_problems(path: Path, limit: int | None) -> list[dict[str, Any]]:
@@ -190,16 +250,22 @@ async def _run_one(
         )
 
 
+_TRANSIENT_ERROR_NAMES = {"TimeoutError", "_Transient"}
+
+
 async def run_eval(
     cfg: Config,
     on_result: Callable[[ProblemResult], Awaitable[None] | None] | None = None,
-) -> dict[str, ModelSummary]:
+    max_errors: int | None = None,
+) -> tuple[dict[str, ModelSummary], str | None]:
     template = cfg.prompt.template.read_text(encoding="utf-8")
     problems = load_problems(cfg.problems.path, cfg.problems.limit)
     models = select_models(cfg)
 
     summaries: dict[str, ModelSummary] = {a: ModelSummary(model=a) for a in models}
     sem = asyncio.Semaphore(cfg.run.concurrency)
+    persistent_errors = 0
+    aborted_reason: str | None = None
 
     async with httpx.AsyncClient(
         timeout=cfg.run.call_timeout_secs or 300,
@@ -251,13 +317,11 @@ async def run_eval(
         for fut in asyncio.as_completed(tasks):
             result = await fut
             s = summaries[result.model]
-            s.total += 1
+            s.add(bool(result.expected), result.correct)
             if result.error:
                 s.errors += 1
-            if result.correct is not None:
-                s.parsed += 1
-            if result.correct is True:
-                s.correct += 1
+                if result.error not in _TRANSIENT_ERROR_NAMES:
+                    persistent_errors += 1
             if result.tokens_out is not None:
                 s.tokens_out.append(result.tokens_out)
             s.latencies.append(result.latency_s)
@@ -265,5 +329,11 @@ async def run_eval(
                 out = on_result(result)
                 if asyncio.iscoroutine(out):
                     await out
+            if max_errors is not None and persistent_errors >= max_errors and aborted_reason is None:
+                aborted_reason = f"persistent error count reached --max-errors={max_errors}"
+                for t in tasks:
+                    if not t.done():
+                        t.cancel()
+                break
 
-    return summaries
+    return summaries, aborted_reason

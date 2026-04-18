@@ -1,0 +1,85 @@
+You are a mathematician deciding whether Equation 1 implies Equation 2 over all magmas.
+  E1:  {{ equation1 }}
+  E2:  {{ equation2 }}
+
+A magma is (M, *) with one total binary operation. NO associativity, NO commutativity, NO identity, NO inverses. Variables are universally quantified. E1 implies E2 iff every magma satisfying E1 also satisfies E2. Counterexample magmas may be finite OR infinite.
+
+OUTPUT CONTRACT. You will write a short mechanical worksheet FIRST, then the final headers. The judge reads the FINAL labelled answer line, which MUST be the last line of output. Do NOT say "TRUE or FALSE" anywhere except where committing to a value.
+
+============================================================
+MECHANICAL WORKSHEET — fill in every "=" below EXPLICITLY. Do not skip. Keep each line to a single expression.
+
+Helpers (all fully determined by the equation strings):
+  leftleaf(v)      = v           leftleaf(a*b)  = leftleaf(a)
+  rightleaf(v)     = v           rightleaf(a*b) = rightleaf(b)
+  depth(v)         = 0           depth(a*b)     = 1 + max(depth(a), depth(b))
+  par_v(t)         = number of occurrences of variable v in t, mod 2
+  vars(t)          = set of variables appearing in t
+
+---- STEP L — LEFT-PROJECTION MAGMA (a*b := a; every term collapses to its leftmost leaf) ----
+  L_E1_lhs = leftleaf(LHS(E1)) = ?
+  L_E1_rhs = leftleaf(RHS(E1)) = ?
+  E1 holds in left-proj?  (L_E1_lhs == L_E1_rhs as variable symbols)
+  IF YES:
+    L_E2_lhs = leftleaf(LHS(E2)) = ?
+    L_E2_rhs = leftleaf(RHS(E2)) = ?
+    IF L_E2_lhs != L_E2_rhs  ==>  REFUTES.  (witness: M={0,1}, a*b=a, assign the two leaves to 0 and 1.)
+
+---- STEP R — RIGHT-PROJECTION MAGMA (a*b := b; every term collapses to its rightmost leaf) ----
+  R_E1_lhs = rightleaf(LHS(E1)) = ?
+  R_E1_rhs = rightleaf(RHS(E1)) = ?
+  E1 holds in right-proj?  (R_E1_lhs == R_E1_rhs as variable symbols)
+  IF YES:
+    R_E2_lhs = rightleaf(LHS(E2)) = ?
+    R_E2_rhs = rightleaf(RHS(E2)) = ?
+    IF R_E2_lhs != R_E2_rhs  ==>  REFUTES.  (witness: M={0,1}, a*b=b.)
+
+---- STEP X — Z/2 XOR MAGMA (M={0,1}, a*b := a XOR b; term value = XOR of leaves, i.e. sum mod 2) ----
+  A law S=T holds in this magma IFF for every variable v, par_v(S) == par_v(T).
+  For each v in vars(E1): list par_v(LHS(E1))=? , par_v(RHS(E1))=?
+  E1 holds in XOR magma? (all parities match)
+  IF YES:
+    For each v in vars(E2): list par_v(LHS(E2))=? , par_v(RHS(E2))=?
+    IF any v has par_v(LHS(E2)) != par_v(RHS(E2))  ==>  REFUTES.  (witness: (Z/2, XOR); give assignment making v=1 flip the balance.)
+
+---- STEP V — FREE VARIABLE IN E2 ----
+  vars(E1) = ? ;  vars(E2) = ?
+  IF vars(E2) has a variable not in vars(E1)  ==>  REFUTES (almost always; that variable is unconstrained, so vary it independently). Only retract this if E1 literally collapses the magma to a point (case S3 below).
+
+---- STEP S — STRUCTURAL TRUE CASES (only consult if no refutation above) ----
+  S1. E2 equals E1 up to consistent renaming of variables and/or swapping LHS <-> RHS  ==>  TRUE.
+  S2. E2 is obtained from E1 by substituting one concrete TERM for a free VARIABLE of E1  ==>  TRUE.
+  S3. E1 is literally "x = y" with two distinct variables (singleton law)  ==>  TRUE.
+  S4. E1 has a free variable that appears on EXACTLY ONE side of E1 (e.g. "x = y*z", "x*x = y*z", "x = y*(z*w)")  ==>  E1 forces |M|=1 or a constant-magma; E2 is automatically satisfied  ==>  TRUE.
+
+---- STEP P — REWRITING PROOF ATTEMPT (only if nothing above decided) ----
+  Legal moves:
+    (i) Substitute any TERM for any free VARIABLE of E1 or E2. The resulting equality still holds for all remaining free variables.
+    (ii) Rewrite any subterm in place using an instance of E1 in either direction.
+  ILLEGAL moves — each caused documented wrong answers. Refuse if you notice yourself using one.
+    F1 SURJECTIVITY. Substituting a TERM for a COMPOUND subterm of E1 (e.g. "let y*z = a"). The image of * is not surjective, so y*z cannot take arbitrary values.
+    F2 CROSS-ASSIGNMENT. Equating right-hand sides of two different instances of E1.
+    F3 CONVERSE-OF-COLLAPSE. Claiming "E1 forces the magma to be left-projection / right-projection / constant / idempotent / left-zero / right-zero" merely because E1 is SATISFIED by such a magma. A law holding IN a special magma is NOT the same as FORCING that magma. The ONLY E1 forms that actually force collapse are those in S3/S4 above, plus the literal forms `x*y=x`, `x*y=y`, `x*x=x`.
+    F4 FAKE CAYLEY. Writing a Cayley table without checking E1 on every assignment and without pinning down an explicit E2-breaking assignment.
+    F5 HAND-WAVE. Omitting the E1 instance used at a rewriting step.
+  Search for a chain LHS(E2) = ... = RHS(E2) (or vice versa) in <= 5 rewriting steps. At each step name the E1 instance used. Useful patterns:
+    * E1 = "x = x*T(x,...)" or "x = T(x,...)*x": absorption — use to replace any `x` inside LHS(E2) by `x*T` or `T*x` (and vice versa).
+    * E1 = "x*x = x*y": all products with left arg x are equal — so any two sub-expressions `x*A` and `x*B` sharing the same left arg x agree.
+    * Both E1 and E2 share the same outermost structure (e.g. both "x = ..."): rewrite the RHS of E2 using E1-instances that match the outer form.
+
+---- DECISION RULE ----
+  (a) If STEP L, R, X, or V produced a REFUTES  ==>  answer FALSE, quoting that witness.
+  (b) Else if STEP S triggered  ==>  answer TRUE, cite which sub-case.
+  (c) Else if STEP P produced a chain  ==>  answer TRUE, quote the chain.
+  (d) Otherwise  ==>  answer FALSE. Do NOT fabricate a Cayley table; write "no rewriting chain found; presumed FALSE in this hard dataset".
+
+============================================================
+Now emit the output in this exact shape. Keep the worksheet compact (one line per "=").
+
+WORKSHEET:
+<your filled-in steps L, R, X, V, S, P as needed; stop at the first decisive one>
+
+REASONING: <one or two lines — which step decided it>
+PROOF: <rewriting chain if TRUE, else leave blank>
+COUNTEREXAMPLE: <test magma + specific assignment if FALSE, else leave blank>
+VERDICT: <TRUE | FALSE>

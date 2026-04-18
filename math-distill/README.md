@@ -81,36 +81,69 @@ Evaluate a prompt against selected models.
 | `-n / --limit N` | from config | Cap problem count |
 | `-m / --models A B ...` | from config | Subset of model aliases to run |
 | `-j / --concurrency N` | from config (8) | Max in-flight calls |
-| `--save PATH` | — | Write per-result JSONL (includes full response text) |
+| `--save PATH` | auto: `runs/{problems}_{prompt}.jsonl` | Explicit save path (collisions auto-suffix `_2`, `_3`, …) |
+| `--no-save` | off | Skip saving entirely |
 | `-b / --baseline PATH` | — | Compare against a prior `--save` JSONL; adds delta table + regression list |
+| `--max-errors N` | 10 | Abort the run when persistent (non-transient) errors cross this; pass `0` to disable |
 | `--jsonl` | off | Stream JSONL to stdout instead of pretty UI |
 | `-v / --verbose` | off | Print one line per result as they complete |
+
+Saved JSONL records include `prompt_sha` (16-char SHA-256 prefix of the cheatsheet text), so the leaderboard can detect when a prompt file was modified after its run was saved.
 
 Typical iteration loop:
 
 ```bash
-# first run establishes a baseline
-uv run math-distill run -c configs/fast.toml --limit 200 --save runs/v1.jsonl
+# first run is auto-saved to runs/hard3_iter6.jsonl
+uv run math-distill run -c configs/hard3.toml -p prompts/iter6.txt
 
-# tweak prompts/default.txt, then:
-uv run math-distill run -c configs/fast.toml --limit 200 --save runs/v2.jsonl --baseline runs/v1.jsonl
+# tweak prompts/iter6.txt, then re-run; baseline against the prior save
+uv run math-distill run -c configs/hard3.toml -p prompts/iter6.txt -b runs/hard3_iter6.jsonl
+# saves to runs/hard3_iter6_2.jsonl (collision suffix)
 ```
-
-The baseline table shows per-model old→new accuracy, Δ in percentage points, and counts of problems gained / lost / newly-seen. A `Regressions` block beneath lists the problem ids that the baseline got right but the current run got wrong — so you can `math-distill inspect runs/v2.jsonl --problem <id>` and see exactly what went sideways.
 
 ### `math-distill inspect`
 
 Pretty-print results from a saved run.
 
 ```bash
-uv run math-distill inspect runs/v1.jsonl                       # failures (default)
-uv run math-distill inspect runs/v1.jsonl --filter all --limit 5
-uv run math-distill inspect runs/v1.jsonl --filter errors
-uv run math-distill inspect runs/v1.jsonl --problem hard3_0007
-uv run math-distill inspect runs/v1.jsonl --model gpt-oss-120b
+uv run math-distill inspect runs/hard3_iter6.jsonl                          # failures (default)
+uv run math-distill inspect runs/hard3_iter6.jsonl --filter all --limit 5
+uv run math-distill inspect runs/hard3_iter6.jsonl --filter errors
+uv run math-distill inspect runs/hard3_iter6.jsonl --problem hard3_0007
+uv run math-distill inspect runs/hard3_iter6.jsonl --model gpt-oss-120b
+uv run math-distill inspect runs/hard3_iter6.jsonl --grep "forces.*projection"
 ```
 
-Shows model id, problem id, the two equations, expected verdict, latency/tokens/provider metadata, and the model's raw response in a framed panel.
+Shows model id, problem id, the two equations, expected verdict, latency/tokens/provider metadata, and the model's raw response in a framed panel. `--grep PATTERN` filters by case-insensitive regex over the verdict reason, response text, and equations.
+
+### `math-distill score`
+
+Recompute the summary stats from a saved JSONL without re-running the model. Same table as a fresh run produces.
+
+```bash
+uv run math-distill score runs/hard3_v8.jsonl
+```
+
+### `math-distill compare`
+
+Diff two runs: per-problem buckets (both right / B gained / B lost / both wrong) plus shared-set delta accuracy.
+
+```bash
+uv run math-distill compare runs/hard3_iter6.jsonl runs/hard3_v8.jsonl
+uv run math-distill compare runs/hard3_iter6.jsonl runs/hard3_v8.jsonl --detail --limit 5
+```
+
+`--detail` lists the gained / lost problem ids with their equations and the per-prompt verdict reasons.
+
+### `math-distill leaderboard`
+
+Scan `runs/` and emit ranked tables grouped by problem set. Detects when a saved run's prompt SHA no longer matches the current `prompts/<name>.txt` content (highlighted in red) so stale entries are obvious.
+
+```bash
+uv run math-distill leaderboard
+uv run math-distill leaderboard --problems 'hard3*' --top 10
+uv run math-distill leaderboard --prompt 'fs*'
+```
 
 ## Config schema
 
