@@ -1,0 +1,37 @@
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Packaging artifacts
+.Python
+build/
+dist/
+*.egg-info/
+
+# Local config files
+config.toml
+models.json
+
+# Virtual environments
+.env
+.envrc
+.venv/
+venv/
+env/
+ENV/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# OS / editor files
+.DS_Store
+.idea/
+.vscode/

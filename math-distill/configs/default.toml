@@ -1,0 +1,37 @@
+# Default evaluation config. Paths are resolved relative to this file.
+
+[problems]
+path = "../upstream-judge/examples/problems_hard3_20.jsonl"
+# limit = 20        # cap problem count (omit = all)
+
+[prompt]
+template = "../prompts/default.txt"   # your cheatsheet; {{equation1}}/{{equation2}} substituted
+
+[run]
+concurrency = 8
+call_timeout_secs = 240
+
+[provider]
+# API key is read from this env var — never put the key in this file.
+api_key_env = "OPENROUTER_API_KEY"
+
+# Pinned models/providers from upstream (match the leaderboard exactly).
+models_file = "../upstream-judge/evaluation_models.json"
+models = ["gpt-oss-120b"]    # subset; omit or [] for all
+
+# Optional global overrides to the pinned provider routing. Leave commented to
+# stay score-parity-compatible with the competition leaderboard.
+# base_url = "https://openrouter.ai/api/v1"
+# preferred_providers = ["Groq"]
+# allow_fallbacks = true
+
+# Per-model overrides. Use this to iterate fast against a direct provider (e.g.
+# Groq) for one model while leaving others pinned. All fields are optional and
+# fall back to the global [provider] values when omitted.
+#
+# [provider.overrides.gpt-oss-120b]
+# api_key_env = "GROQ_API_KEY"
+# base_url = "https://api.groq.com/openai/v1"
+# model_id = "openai/gpt-oss-120b"      # override if the provider's slug differs
+# preferred_providers = []              # Groq has no sub-provider routing
+# allow_fallbacks = true

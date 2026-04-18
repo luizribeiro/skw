@@ -1,42 +1,154 @@
 # math-distill
 
-Local evaluator for the [SAIR Mathematics Distillation Challenge — Equational Theories, Stage 1](https://competition.sair.foundation/competitions/mathematics-distillation-challenge-equational-theories-stage1/overview).
+Prompt iteration + evaluation harness for the [SAIR Mathematics Distillation Challenge — Equational Theories, Stage 1](https://competition.sair.foundation/competitions/mathematics-distillation-challenge-equational-theories-stage1/overview).
 
-We use this harness to iterate on prompts: generate candidate solutions from target models, score them against the competition's evaluation rules, and compare prompt variants side-by-side.
+Stage 1 asks you to design a ≤10 KB cheatsheet that boosts the accuracy of small "weak" LLMs on universal-algebra true/false questions ("does equation X imply equation Y over all magmas?"). Your cheatsheet **is** the full prompt sent to the model; `{{equation1}}` and `{{equation2}}` placeholders are substituted per-problem. The model emits `VERDICT: TRUE` / `VERDICT: FALSE`, and scoring is per-problem accuracy.
 
-## What it does
+This harness wraps the [official judge](https://github.com/SAIRcompetition/equational-theories-stage1-judge) (vendored under `upstream-judge/`) with:
 
-- Runs a configurable prompt template against one or more models on the challenge's problem set.
-- Scores model outputs using the same metric as the competition leaderboard so local results are predictive of submission scores.
-- Emits per-problem and aggregate results so prompt changes can be A/B'd.
+- TOML-driven configuration (secrets by env-var name, never in-file).
+- Async concurrent model calls across problems × models.
+- Per-model provider overrides so you can route one model through a fast host (e.g. Cerebras) for iteration while keeping others on the pinned OpenRouter/DeepInfra path for score-parity.
+- Rich CLI output — progress bar with live correct/wrong/errors/accuracy, final results table with accuracy / median+p95 latency / avg output tokens.
+- A `--save` dump of every result (including the full model response) and an `inspect` subcommand to pretty-print failures for debugging.
 
-## Status
+## Quick start
 
-Early scaffolding. Currently a Cargo binary stub (`src/main.rs`); evaluator, model client, and prompt-runner modules are not implemented yet.
-
-## Usage
+Inside `devenv shell` (sets up Rust toolchain, Python, and `uv`):
 
 ```bash
-cargo run --release -- <args>
+cd math-distill
+uv sync
+export OPENROUTER_API_KEY=...        # required for the pinned (official) config
+uv run math-distill run --limit 3 --verbose
 ```
 
-CLI surface is TBD — see `src/main.rs` as it lands.
+For fast iteration against Cerebras:
+
+```bash
+export CEREBRAS_API_KEY=...
+uv run math-distill run -c configs/fast.toml --limit 20 --verbose
+```
 
 ## Layout
 
-- `src/` — Rust sources.
-- `Cargo.toml` — crate manifest.
-
-## Competition reference
-
-<!-- TODO: fill in once we've pinned down the exact task format -->
-- Task: equational-theories problems (Stage 1).
-- Input / output format: see competition page.
-- Evaluation metric: see competition page; mirrored locally in the scorer.
+```
+math-distill/
+├── configs/
+│   ├── default.toml        # pinned providers — score-parity with the leaderboard
+│   └── fast.toml           # Cerebras override for gpt-oss-120b (iteration only)
+├── prompts/
+│   └── default.txt         # YOUR cheatsheet. Edit this to iterate. {{equation1}}/{{equation2}} substituted.
+├── runs/                   # (gitignored) JSONL dumps written by `--save`
+├── src/math_distill/
+│   ├── cli.py              # argparse entry: `run`, `inspect`
+│   ├── config.py           # TOML loader with env-var indirection for secrets
+│   ├── runner.py           # async eval loop + per-model overrides + httpx body rewrite for non-OpenRouter hosts
+│   ├── inspect.py          # pretty-print saved runs by filter/model/problem
+│   └── ui.py               # rich progress bar + results table
+├── pyproject.toml          # uv project; depends on upstream-judge as a path dep
+└── upstream-judge/         # vendored https://github.com/SAIRcompetition/equational-theories-stage1-judge
+```
 
 ## Workflow
 
-1. Write or edit a prompt template.
-2. Run the evaluator against the target model(s).
-3. Inspect per-problem scores; iterate on the prompt.
-4. Submit the best-performing prompt's outputs to the competition.
+1. **Edit `prompts/default.txt`** — this is your cheatsheet / prompt. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem.
+2. **Run on a fast host first.** `uv run math-distill run -c configs/fast.toml --limit 20 --save runs/v1.jsonl --verbose`. On Cerebras this takes ~1 s/problem vs ~30 s on DeepInfra. Scores on `fast.toml` are **not** leaderboard-equivalent; use them only for relative comparison between prompt variants.
+3. **Inspect failures** — `uv run math-distill inspect runs/v1.jsonl` shows each failing problem with equations, expected verdict, and the full model response in a framed panel.
+4. **Iterate** — tweak the cheatsheet, rerun, compare results tables.
+5. **Score-parity check** — once happy, run against the pinned providers for a true leaderboard-comparable number: `uv run math-distill run --limit 200 --save runs/pinned.jsonl`.
+6. **Submit** — upload the winning cheatsheet to the competition platform.
+
+## CLI reference
+
+### `math-distill run`
+
+Evaluate a prompt against selected models.
+
+| Flag | Default | Purpose |
+|---|---|---|
+| `-c / --config PATH` | `configs/default.toml` | TOML config (see schema below) |
+| `-p / --prompt PATH` | from config | Override the cheatsheet file |
+| `-n / --limit N` | from config | Cap problem count |
+| `-m / --models A B ...` | from config | Subset of model aliases to run |
+| `-j / --concurrency N` | from config (8) | Max in-flight calls |
+| `--save PATH` | — | Write per-result JSONL (includes full response text) |
+| `--jsonl` | off | Stream JSONL to stdout instead of pretty UI |
+| `-v / --verbose` | off | Print one line per result as they complete |
+
+### `math-distill inspect`
+
+Pretty-print results from a saved run.
+
+```bash
+uv run math-distill inspect runs/v1.jsonl                       # failures (default)
+uv run math-distill inspect runs/v1.jsonl --filter all --limit 5
+uv run math-distill inspect runs/v1.jsonl --filter errors
+uv run math-distill inspect runs/v1.jsonl --problem hard3_0007
+uv run math-distill inspect runs/v1.jsonl --model gpt-oss-120b
+```
+
+Shows model id, problem id, the two equations, expected verdict, latency/tokens/provider metadata, and the model's raw response in a framed panel.
+
+## Config schema
+
+All paths are resolved relative to the config file.
+
+```toml
+[problems]
+path  = "../upstream-judge/examples/problems_hard3_20.jsonl"
+limit = 20                                     # optional
+
+[prompt]
+template = "../prompts/default.txt"            # your cheatsheet
+
+[run]
+concurrency       = 16
+call_timeout_secs = 120
+
+[provider]
+# API key is read from this env var — NEVER put keys in this file.
+api_key_env = "OPENROUTER_API_KEY"
+models_file = "../upstream-judge/evaluation_models.json"
+models      = ["gpt-oss-120b"]                 # subset; omit / [] for all
+# Optional global routing overrides (leave unset to match leaderboard exactly):
+# base_url            = "https://openrouter.ai/api/v1"
+# preferred_providers = ["Groq"]
+# allow_fallbacks     = true
+
+# Per-model overrides. Anything omitted inherits from [provider] above.
+[provider.overrides.gpt-oss-120b]
+api_key_env         = "CEREBRAS_API_KEY"
+base_url            = "https://api.cerebras.ai/v1"
+model_id            = "gpt-oss-120b"
+preferred_providers = []
+allow_fallbacks     = true
+# max_tokens = 6000                            # handy for hosts with tight TPM limits
+```
+
+### Score-parity caveat
+
+`configs/default.toml` matches the pinned providers/seeds in `upstream-judge/evaluation_models.json` so scores should agree with the competition leaderboard. Any override (`base_url`, `preferred_providers`, `model_id`, `max_tokens`, a non-pinned host) breaks that parity — use override configs for **relative** comparison between prompts only, then validate against the default config before submitting.
+
+When a `base_url` override points at a non-OpenRouter host, the harness automatically (a) strips the OpenRouter-only `provider` routing object from outgoing request bodies and (b) rewrites `reasoning: {effort: X}` to the OpenAI-standard top-level `reasoning_effort: X`, since direct providers (Groq, Cerebras, Fireworks, …) reject the OpenRouter shape.
+
+## Fast provider notes
+
+Of the three competition-pinned models, alternative fast hosts:
+
+| Model | Pinned (leaderboard) | Fast alternative(s) |
+|---|---|---|
+| `gpt-oss-120b` | OpenRouter / DeepInfra bf16 | **Cerebras** (~3000 tok/s, used in `fast.toml`); SambaNova; Fireworks |
+| `llama-3-3-70b-instruct` | OpenRouter / DeepInfra fp8 | Groq; SambaNova |
+| `gemma-4-31b-it` | OpenRouter / Novita bf16 | Limited — often only on OpenRouter |
+
+Add more `[provider.overrides.<alias>]` blocks as you experiment.
+
+## Competition reference
+
+- Task: determine whether equation X implies equation Y over all magmas. Binary TRUE/FALSE per problem.
+- Public test set: 1,200 problems (1,000 easier + 200 harder). Private test set used for final scoring.
+- Cheatsheet size cap: 10 KB.
+- Submission deadline: 2026-04-20.
+- Problem data: `upstream-judge/examples/problems_hard3_20.jsonl` (20 hard examples). Full Stage 1 selected problems: https://huggingface.co/datasets/SAIRfoundation/equational-theories-selected-problems
+- Related reading: [Terence Tao — The Equational Theories Project](https://teorth.github.io/equational_theories/), [Tao's announcement post](https://terrytao.wordpress.com/2026/03/13/mathematics-distillation-challenge-equational-theories/).
