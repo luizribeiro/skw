@@ -70,6 +70,10 @@ def _auto_save_path(cfg, runs_dir: Path) -> Path:
     return candidate
 
 
+def _snapshot_prompt(save_path: Path, prompt_text: str) -> None:
+    save_path.with_suffix(".prompt.txt").write_text(prompt_text, encoding="utf-8")
+
+
 async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -> int:
     problems = load_problems(cfg.problems.path, cfg.problems.limit)
     models = select_models(cfg)
@@ -78,6 +82,8 @@ async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -
     prompt_sha = _prompt_sha(prompt_text)
 
     save_fh = save_path.open("w", encoding="utf-8") if save_path else None
+    if save_path:
+        _snapshot_prompt(save_path, prompt_text)
     tracker: BaselineTracker | None = None
     if args.baseline is not None:
         baseline = load_baseline(args.baseline)
@@ -144,6 +150,8 @@ async def _cmd_run_jsonl(cfg, args, save_path: Path | None) -> int:
     prompt_text = cfg.prompt.template.read_text(encoding="utf-8")
     prompt_sha = _prompt_sha(prompt_text)
     save_fh = save_path.open("w", encoding="utf-8") if save_path else None
+    if save_path:
+        _snapshot_prompt(save_path, prompt_text)
 
     def on_result(r: ProblemResult) -> None:
         d = _result_dict(r, prompt_sha)

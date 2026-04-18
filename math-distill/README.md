@@ -83,14 +83,14 @@ Evaluate a prompt against selected models.
 | `-n / --limit N` | from config | Cap problem count |
 | `-m / --models A B ...` | from config | Subset of model aliases to run |
 | `-j / --concurrency N` | from config (8) | Max in-flight calls |
-| `--save PATH` | auto: `runs/{problems}_{prompt}.jsonl` | Explicit save path (collisions auto-suffix `_2`, `_3`, …) |
+| `--save PATH` | auto: `runs/{problems}_{prompt}.jsonl` | Explicit save path (collisions auto-suffix `_2`, `_3`, …). A sibling `.prompt.txt` snapshot of the exact cheatsheet used is written next to the JSONL. |
 | `--no-save` | off | Skip saving entirely |
 | `-b / --baseline PATH` | — | Compare against a prior `--save` JSONL; adds delta table + regression list |
 | `--max-errors N` | 10 | Abort the run when persistent (non-transient) errors cross this; pass `0` to disable |
 | `--jsonl` | off | Stream JSONL to stdout instead of pretty UI |
 | `-v / --verbose` | off | Print one line per result as they complete |
 
-Saved JSONL records include `prompt_sha` (16-char SHA-256 prefix of the cheatsheet text), so the leaderboard can detect when a prompt file was modified after its run was saved.
+Saved JSONL records include `prompt_sha` (16-char SHA-256 prefix of the cheatsheet text), so the leaderboard can detect when a prompt file was modified after its run was saved. The full prompt text is also snapshotted to a `.prompt.txt` sibling file so the exact cheatsheet that produced a given run is always recoverable even if the source prompt was later edited or deleted.
 
 Typical iteration loop:
 

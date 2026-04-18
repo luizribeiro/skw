@@ -77,7 +77,7 @@ The CLI was built up specifically because we kept doing the same operations. Use
 | `compare A B [--detail]` | Bucket two runs into both-right / B-gained / B-lost / both-wrong. |
 | `leaderboard [--problems GLOB] [--prompt GLOB]` | See all saved runs ranked. SHA column shows `≠cur` if a prompt was edited after its run was saved. |
 
-Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect when a prompt file changed. Run `score`/`compare`/`leaderboard` instead of writing one-off Python — they're already parameterized.
+Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect when a prompt file changed. A sibling `.prompt.txt` snapshot of the exact cheatsheet used is written next to every saved JSONL, so you can recover the prompt even if the source file was later overwritten. Run `score`/`compare`/`leaderboard` instead of writing one-off Python — they're already parameterized.
 
 `leaderboard` hides partial runs (n less than the largest run on the same set) by default; add `--partial` to see them dimmed in a secondary table. It also recurses into `prompts/` subdirectories, so per-track layouts like `prompts/gen2/a_v1.txt` work transparently.
 
