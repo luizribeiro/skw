@@ -38,7 +38,8 @@ math-distill/
 │   ├── default.toml        # pinned providers — score-parity with the leaderboard
 │   └── fast.toml           # Cerebras override for gpt-oss-120b (iteration only)
 ├── prompts/
-│   └── default.txt         # YOUR cheatsheet. Edit this to iterate. {{equation1}}/{{equation2}} substituted.
+│   ├── default.txt         # minimal upstream template (14/20 = 70% on hard3 set)
+│   └── iter6.txt           # tuned cheatsheet, 4.8 KB, 16/20 = 80% on hard3 set — current best
 ├── runs/                   # (gitignored) JSONL dumps written by `--save`
 ├── src/math_distill/
 │   ├── cli.py              # argparse entry: `run`, `inspect`
@@ -52,7 +53,7 @@ math-distill/
 
 ## Workflow
 
-1. **Edit `prompts/default.txt`** — this is your cheatsheet / prompt. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem.
+1. **Pick or edit a cheatsheet** in `prompts/`. `default.txt` is the minimal upstream template (70% baseline). `iter6.txt` is the current best-tuned version (80%). Either copy one to a new file and iterate, or edit in place. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem. Pass a non-default prompt via `--prompt prompts/foo.txt` or by editing `template = ...` in your config.
 2. **Run on a fast host first.** `uv run math-distill run -c configs/fast.toml --limit 20 --save runs/v1.jsonl --verbose`. On Cerebras this takes ~1 s/problem vs ~30 s on DeepInfra. Scores on `fast.toml` are **not** leaderboard-equivalent; use them only for relative comparison between prompt variants.
 3. **Inspect failures** — `uv run math-distill inspect runs/v1.jsonl` shows each failing problem with equations, expected verdict, and the full model response in a framed panel.
 4. **Iterate** — tweak the cheatsheet, rerun, compare results tables.
