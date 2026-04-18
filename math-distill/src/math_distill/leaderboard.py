@@ -116,13 +116,14 @@ def render_leaderboard(
     problem_filter: str | None = None,
     prompt_filter: str | None = None,
     top: int | None = None,
+    show_partial: bool = False,
 ) -> int:
     if not runs_dir.exists():
         console.print(f"[red]no runs dir: {runs_dir}[/]")
         return 2
-    known_prompts = {p.stem for p in prompts_dir.glob("*.txt")} if prompts_dir.exists() else set()
+    known_prompts = {p.stem for p in prompts_dir.rglob("*.txt")} if prompts_dir.exists() else set()
 
-    current_prompt_shas = {p.stem: _file_prompt_hash(p) for p in prompts_dir.glob("*.txt")} if prompts_dir.exists() else {}
+    current_prompt_shas = {p.stem: _file_prompt_hash(p) for p in prompts_dir.rglob("*.txt")} if prompts_dir.exists() else {}
 
     runs: list[RunStats] = []
     for path in sorted(runs_dir.glob("*.jsonl")):
@@ -144,42 +145,78 @@ def render_leaderboard(
         grouped[s.problem_set].append(s)
 
     for problem_set in sorted(grouped):
-        items = sorted(grouped[problem_set], key=lambda x: -x.acc)
-        if top:
-            items = items[:top]
-        table = Table(
-            title=f"{problem_set}  [dim](n={items[0].n if items else 0})[/]",
-            title_style="bold",
-            header_style="bold cyan",
+        all_items = grouped[problem_set]
+        full_n = max(s.n for s in all_items)
+        complete = sorted((s for s in all_items if s.n == full_n), key=lambda x: -x.acc)
+        partial = sorted((s for s in all_items if s.n < full_n), key=lambda x: -x.acc)
+
+        _render_table(
+            console, current_prompt_shas, f"{problem_set}  [dim](n={full_n})[/]", complete, top,
         )
-        table.add_column("Prompt", style="bold")
-        table.add_column("Acc", justify="right")
-        table.add_column("Correct", justify="right")
-        table.add_column("T-rec", justify="right")
-        table.add_column("F-rec", justify="right")
-        table.add_column("Errors", justify="right", style="red")
-        table.add_column("Tokens/out", justify="right", style="dim")
-        table.add_column("Median", justify="right", style="dim")
-        table.add_column("sha", justify="right", style="dim")
-        table.add_column("file", justify="right", style="dim")
-        for s in items:
-            current = current_prompt_shas.get(s.prompt_name)
-            sha_display = s.prompt_sha or "?"
-            if current and s.prompt_sha and current != s.prompt_sha:
-                sha_display = f"[red]{sha_display}≠cur[/]"
-            acc_style = "bold green" if s.acc >= 0.6 else ("yellow" if s.acc >= 0.5 else "red")
-            table.add_row(
-                s.prompt_name,
-                f"[{acc_style}]{s.acc * 100:5.1f}%[/]",
-                f"{s.correct}/{s.n}",
-                f"{s.t_recall * 100:5.1f}%",
-                f"{s.f_recall * 100:5.1f}%",
-                str(s.errors),
-                f"{s.avg_tokens_out:6.0f}",
-                f"{s.median_latency:5.1f}s",
-                sha_display,
-                s.path.name,
+        if show_partial and partial:
+            _render_table(
+                console,
+                current_prompt_shas,
+                f"{problem_set} partial  [dim](n<{full_n})[/]",
+                partial,
+                top,
+                dim=True,
             )
-        console.print(table)
-        console.print()
+        elif partial:
+            console.print(
+                f"[dim]{problem_set}: {len(partial)} partial run(s) hidden (--partial to show)[/]"
+            )
+            console.print()
     return 0
+
+
+def _render_table(
+    console: Console,
+    current_prompt_shas: dict[str, str],
+    title: str,
+    items: list[RunStats],
+    top: int | None,
+    dim: bool = False,
+) -> None:
+    if not items:
+        return
+    if top:
+        items = items[:top]
+    table = Table(
+        title=title,
+        title_style="bold dim" if dim else "bold",
+        header_style="dim" if dim else "bold cyan",
+    )
+    table.add_column("Prompt", style="dim" if dim else "bold")
+    table.add_column("Acc", justify="right")
+    table.add_column("Correct", justify="right")
+    table.add_column("T-rec", justify="right")
+    table.add_column("F-rec", justify="right")
+    table.add_column("Errors", justify="right", style="red")
+    table.add_column("Tokens/out", justify="right", style="dim")
+    table.add_column("Median", justify="right", style="dim")
+    table.add_column("sha", justify="right", style="dim")
+    table.add_column("file", justify="right", style="dim")
+    for s in items:
+        current = current_prompt_shas.get(s.prompt_name)
+        sha_display = s.prompt_sha or "?"
+        if current and s.prompt_sha and current != s.prompt_sha:
+            sha_display = f"[red]{sha_display}≠cur[/]"
+        if dim:
+            acc_style = "dim"
+        else:
+            acc_style = "bold green" if s.acc >= 0.6 else ("yellow" if s.acc >= 0.5 else "red")
+        table.add_row(
+            s.prompt_name,
+            f"[{acc_style}]{s.acc * 100:5.1f}%[/]",
+            f"{s.correct}/{s.n}",
+            f"{s.t_recall * 100:5.1f}%",
+            f"{s.f_recall * 100:5.1f}%",
+            str(s.errors),
+            f"{s.avg_tokens_out:6.0f}",
+            f"{s.median_latency:5.1f}s",
+            sha_display,
+            s.path.name,
+        )
+    console.print(table)
+    console.print()

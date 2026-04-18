@@ -139,12 +139,15 @@ uv run math-distill compare runs/hard3_iter6.jsonl runs/hard3_v8.jsonl --detail 
 
 ### `math-distill leaderboard`
 
-Scan `runs/` and emit ranked tables grouped by problem set. Detects when a saved run's prompt SHA no longer matches the current `prompts/<name>.txt` content (highlighted in red) so stale entries are obvious.
+Scan `runs/` and emit ranked tables grouped by problem set. Detects when a saved run's prompt SHA no longer matches the current `prompts/<name>.txt` content (highlighted in red) so stale entries are obvious. Recurses into `prompts/` subdirectories, so nested layouts like `prompts/gen2/a_v1.txt` resolve correctly.
+
+Partial runs (fewer problems than the largest run on the same set) are hidden by default to keep small-sample noise off the main table; pass `--partial` to show them in a dimmed secondary table.
 
 ```bash
 uv run math-distill leaderboard
 uv run math-distill leaderboard --problems 'hard3*' --top 10
 uv run math-distill leaderboard --prompt 'fs*'
+uv run math-distill leaderboard --partial           # include partial runs
 ```
 
 ## Config schema

@@ -266,6 +266,7 @@ def _cmd_leaderboard(args) -> int:
         problem_filter=args.problems,
         prompt_filter=args.prompt,
         top=args.top,
+        show_partial=args.partial,
     )
 
 
@@ -330,6 +331,8 @@ def _parser() -> argparse.ArgumentParser:
                     help="Filter to prompt glob (e.g. 'fs*')")
     lb.add_argument("--top", type=int, default=None,
                     help="Show only top N per problem set")
+    lb.add_argument("--partial", action="store_true",
+                    help="Also show runs that didn't cover all problems (hidden by default)")
     lb.set_defaults(func=_cmd_leaderboard)
 
     return p
