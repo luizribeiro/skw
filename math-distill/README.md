@@ -73,8 +73,21 @@ Evaluate a prompt against selected models.
 | `-m / --models A B ...` | from config | Subset of model aliases to run |
 | `-j / --concurrency N` | from config (8) | Max in-flight calls |
 | `--save PATH` | — | Write per-result JSONL (includes full response text) |
+| `-b / --baseline PATH` | — | Compare against a prior `--save` JSONL; adds delta table + regression list |
 | `--jsonl` | off | Stream JSONL to stdout instead of pretty UI |
 | `-v / --verbose` | off | Print one line per result as they complete |
+
+Typical iteration loop:
+
+```bash
+# first run establishes a baseline
+uv run math-distill run -c configs/fast.toml --limit 200 --save runs/v1.jsonl
+
+# tweak prompts/default.txt, then:
+uv run math-distill run -c configs/fast.toml --limit 200 --save runs/v2.jsonl --baseline runs/v1.jsonl
+```
+
+The baseline table shows per-model old→new accuracy, Δ in percentage points, and counts of problems gained / lost / newly-seen. A `Regressions` block beneath lists the problem ids that the baseline got right but the current run got wrong — so you can `math-distill inspect runs/v2.jsonl --problem <id>` and see exactly what went sideways.
 
 ### `math-distill inspect`
 

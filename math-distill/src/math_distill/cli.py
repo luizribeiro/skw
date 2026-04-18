@@ -8,10 +8,18 @@ from pathlib import Path
 
 from rich.console import Console
 
+from .baseline import BaselineTracker, load_baseline
 from .config import load_config
 from .inspect import inspect_file
 from .runner import ModelSummary, ProblemResult, load_problems, run_eval, select_models
-from .ui import format_result_line, make_progress, render_summary_table, update_task_fields
+from .ui import (
+    format_result_line,
+    make_progress,
+    render_baseline_table,
+    render_regressions,
+    render_summary_table,
+    update_task_fields,
+)
 
 
 def _result_dict(r: ProblemResult) -> dict:
@@ -39,6 +47,10 @@ async def _cmd_run_pretty(cfg, console: Console, args) -> int:
     total_per_model = len(problems)
 
     save_fh = args.save.open("w", encoding="utf-8") if args.save else None
+    tracker: BaselineTracker | None = None
+    if args.baseline is not None:
+        baseline = load_baseline(args.baseline)
+        tracker = BaselineTracker(baseline)
 
     with make_progress(console) as progress:
         summaries_view: dict[str, ModelSummary] = {a: ModelSummary(model=a) for a in models}
@@ -63,6 +75,8 @@ async def _cmd_run_pretty(cfg, console: Console, args) -> int:
                 s.tokens_out.append(r.tokens_out)
             s.latencies.append(r.latency_s)
             progress.update(task_ids[r.model], advance=1, **update_task_fields(s))
+            if tracker is not None:
+                tracker.record(r.model, r.problem_id, r.correct)
             if args.verbose:
                 progress.console.print(format_result_line(r))
             if save_fh:
@@ -76,6 +90,14 @@ async def _cmd_run_pretty(cfg, console: Console, args) -> int:
 
     console.print()
     console.print(render_summary_table(summaries))
+    if tracker is not None:
+        console.print()
+        console.print(render_baseline_table(summaries, tracker.baseline, tracker))
+        regressions = render_regressions(tracker)
+        if regressions:
+            console.print()
+            console.print("[bold]Regressions[/] [dim](problems baseline got right but we now get wrong)[/]")
+            console.print(regressions)
     total_correct = sum(s.correct for s in summaries.values())
     total = sum(s.total for s in summaries.values())
     console.print(
@@ -165,6 +187,8 @@ def _parser() -> argparse.ArgumentParser:
                      help="Emit per-result JSON lines to stdout instead of a pretty UI")
     run.add_argument("--save", type=Path, default=None,
                      help="Also write per-result JSON lines to this file")
+    run.add_argument("--baseline", "-b", type=Path, default=None,
+                     help="Path to a prior --save JSONL; show delta vs this run")
     run.add_argument("--verbose", "-v", action="store_true")
     run.set_defaults(func=_cmd_run)
 

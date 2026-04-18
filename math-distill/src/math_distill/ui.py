@@ -12,6 +12,7 @@ from rich.progress import (
 )
 from rich.table import Table
 
+from .baseline import Baseline, BaselineTracker
 from .runner import ModelSummary, ProblemResult
 
 
@@ -87,3 +88,55 @@ def render_summary_table(summaries: dict[str, ModelSummary]) -> Table:
             f"{s.p95_latency:5.1f}s",
         )
     return table
+
+
+def render_baseline_table(
+    summaries: dict[str, ModelSummary],
+    baseline: Baseline,
+    tracker: BaselineTracker,
+) -> Table:
+    table = Table(
+        title=f"Δ vs baseline ({baseline.path.name})",
+        title_style="bold",
+        header_style="bold cyan",
+    )
+    table.add_column("Model", style="bold")
+    table.add_column("Base", justify="right")
+    table.add_column("Now", justify="right")
+    table.add_column("Δ", justify="right")
+    table.add_column("Gained", justify="right", style="green")
+    table.add_column("Lost", justify="right", style="red")
+    table.add_column("New (no baseline)", justify="right", style="dim")
+
+    for alias, s in summaries.items():
+        base = baseline.summary(alias)
+        delta = tracker.deltas.get(alias)
+        base_acc = base.accuracy if base else 0.0
+        diff = s.accuracy - base_acc
+        diff_style = "bold green" if diff > 0 else ("red" if diff < 0 else "dim")
+        sign = "+" if diff >= 0 else ""
+        table.add_row(
+            alias,
+            f"{base_acc * 100:5.1f}%" if base else "—",
+            f"{s.accuracy * 100:5.1f}%",
+            f"[{diff_style}]{sign}{diff * 100:5.1f}pp[/]" if base else "—",
+            str(len(delta.newly_passing)) if delta else "—",
+            str(len(delta.newly_failing)) if delta else "—",
+            str(delta.not_in_baseline) if delta else "—",
+        )
+    return table
+
+
+def render_regressions(tracker: BaselineTracker, per_model_limit: int = 15) -> str:
+    parts: list[str] = []
+    for alias, d in tracker.deltas.items():
+        if not d.newly_failing:
+            continue
+        shown = d.newly_failing[:per_model_limit]
+        more = len(d.newly_failing) - len(shown)
+        parts.append(
+            f"[bold]{alias}[/] [red]lost {len(d.newly_failing)}[/]: "
+            + ", ".join(f"[cyan]{p}[/]" for p in shown)
+            + (f" [dim](+{more} more)[/]" if more else "")
+        )
+    return "\n".join(parts)
