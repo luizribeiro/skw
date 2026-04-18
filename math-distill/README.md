@@ -35,8 +35,15 @@ uv run math-distill run -c configs/fast.toml --limit 20 --verbose
 ```
 math-distill/
 ├── configs/
-│   ├── default.toml        # pinned providers — score-parity with the leaderboard
-│   └── fast.toml           # Cerebras override for gpt-oss-120b (iteration only)
+│   ├── default.toml        # pinned providers, 20-problem smoke set — score-parity with the leaderboard
+│   ├── fast.toml           # Cerebras override for gpt-oss-120b, 20-problem smoke set
+│   └── hard3.toml          # Cerebras + iter6 prompt + full 400-problem hard3 split (real iteration target)
+├── data/                   # public problem subsets from HF (1,869 total)
+│   ├── normal.jsonl        # 1,000 easier problems
+│   ├── hard.jsonl          # 200 hard problems
+│   ├── hard1.jsonl         # 69 problems
+│   ├── hard2.jsonl         # 200 problems
+│   └── hard3.jsonl         # 400 problems
 ├── prompts/
 │   ├── default.txt         # minimal upstream template (14/20 = 70% on hard3 set)
 │   └── iter6.txt           # tuned cheatsheet, 4.8 KB, 16/20 = 80% on hard3 set — current best
@@ -70,6 +77,7 @@ Evaluate a prompt against selected models.
 |---|---|---|
 | `-c / --config PATH` | `configs/default.toml` | TOML config (see schema below) |
 | `-p / --prompt PATH` | from config | Override the cheatsheet file |
+| `--problems PATH` | from config | Override the problems JSONL (e.g. `data/normal.jsonl`) |
 | `-n / --limit N` | from config | Cap problem count |
 | `-m / --models A B ...` | from config | Subset of model aliases to run |
 | `-j / --concurrency N` | from config (8) | Max in-flight calls |
@@ -164,5 +172,7 @@ Add more `[provider.overrides.<alias>]` blocks as you experiment.
 - Public test set: 1,200 problems (1,000 easier + 200 harder). Private test set used for final scoring.
 - Cheatsheet size cap: 10 KB.
 - Submission deadline: 2026-04-20.
-- Problem data: `upstream-judge/examples/problems_hard3_20.jsonl` (20 hard examples). Full Stage 1 selected problems: https://huggingface.co/datasets/SAIRfoundation/equational-theories-selected-problems
+- Problem data:
+  - 20-problem smoke set (`upstream-judge/examples/problems_hard3_20.jsonl`) — fast iteration.
+  - Full public splits in `data/` (1,869 problems total: normal=1000, hard=200, hard1=69, hard2=200, hard3=400). Source: https://huggingface.co/datasets/SAIRfoundation/equational-theories-selected-problems. To refresh: `for s in normal hard hard1 hard2 hard3; do curl -sL -o "data/$s.jsonl" "https://huggingface.co/datasets/SAIRfoundation/equational-theories-selected-problems/resolve/main/data/$s.jsonl"; done`.
 - Related reading: [Terence Tao — The Equational Theories Project](https://teorth.github.io/equational_theories/), [Tao's announcement post](https://terrytao.wordpress.com/2026/03/13/mathematics-distillation-challenge-equational-theories/).

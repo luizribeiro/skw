@@ -139,6 +139,8 @@ def _cmd_run(args) -> int:
         cfg.run.concurrency = args.concurrency
     if args.prompt is not None:
         cfg.prompt.template = args.prompt.resolve()
+    if args.problems is not None:
+        cfg.problems.path = args.problems.resolve()
 
     console = Console()
     console.print(
@@ -183,6 +185,8 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--models", "-m", nargs="*")
     run.add_argument("--concurrency", "-j", type=int, default=None)
     run.add_argument("--prompt", "-p", type=Path, default=None)
+    run.add_argument("--problems", type=Path, default=None,
+                     help="Override problems JSONL path from config")
     run.add_argument("--jsonl", action="store_true",
                      help="Emit per-result JSON lines to stdout instead of a pretty UI")
     run.add_argument("--save", type=Path, default=None,
