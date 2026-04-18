@@ -37,7 +37,8 @@ math-distill/
 ├── configs/
 │   ├── default.toml        # pinned providers, 20-problem smoke set — score-parity with the leaderboard
 │   ├── fast.toml           # Cerebras override for gpt-oss-120b, 20-problem smoke set
-│   └── hard3.toml          # Cerebras + iter6 prompt + full 400-problem hard3 split (real iteration target)
+│   ├── hard3.toml          # Cerebras + full 400-problem hard3 split (real iteration target)
+│   └── hard3_or.toml       # OpenRouter (pinned providers) + full hard3 — leaderboard-faithful eval
 ├── data/                   # public problem subsets from HF (1,869 total)
 │   ├── normal.jsonl        # 1,000 easier problems
 │   ├── hard.jsonl          # 200 hard problems
@@ -45,8 +46,9 @@ math-distill/
 │   ├── hard2.jsonl         # 200 problems
 │   └── hard3.jsonl         # 400 problems
 ├── prompts/
-│   ├── default.txt         # minimal upstream template (14/20 = 70% on hard3 set)
-│   └── iter6.txt           # tuned cheatsheet, 4.8 KB, 16/20 = 80% on hard3 set — current best
+│   ├── default.txt         # minimal upstream template — 56.0% on hard3 (400)
+│   ├── iter6.txt           # 4.8 KB handcrafted — 56.0% on hard3 (was the round-1 winner on a misleading 20-problem subset)
+│   └── best.txt            # 8.1 KB few-shot exemplars — 65.8% on hard3 (current best)
 ├── runs/                   # (gitignored) JSONL dumps written by `--save`
 ├── src/math_distill/
 │   ├── cli.py              # argparse entry: `run`, `inspect`
@@ -60,7 +62,7 @@ math-distill/
 
 ## Workflow
 
-1. **Pick or edit a cheatsheet** in `prompts/`. `default.txt` is the minimal upstream template (70% baseline). `iter6.txt` is the current best-tuned version (80%). Either copy one to a new file and iterate, or edit in place. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem. Pass a non-default prompt via `--prompt prompts/foo.txt` or by editing `template = ...` in your config.
+1. **Pick or edit a cheatsheet** in `prompts/`. `default.txt` is the minimal upstream template, `iter6.txt` a moderate handcrafted version, `best.txt` the current top scorer (65.8% on hard3). Copy one of these to a new file (e.g. `prompts/v9.txt`) and iterate. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem. Pass a non-default prompt via `--prompt prompts/foo.txt` or by editing `template = ...` in your config.
 2. **Run on a fast host first.** `uv run math-distill run -c configs/fast.toml --limit 20 --save runs/v1.jsonl --verbose`. On Cerebras this takes ~1 s/problem vs ~30 s on DeepInfra. Scores on `fast.toml` are **not** leaderboard-equivalent; use them only for relative comparison between prompt variants.
 3. **Inspect failures** — `uv run math-distill inspect runs/v1.jsonl` shows each failing problem with equations, expected verdict, and the full model response in a framed panel.
 4. **Iterate** — tweak the cheatsheet, rerun, compare results tables.
