@@ -95,46 +95,69 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 5. **Compare against your best**: `compare runs/hard3_best.jsonl runs/hard3_v9.jsonl --detail`. Look at what you LOST, not just what you gained.
 6. **Rule of thumb**: a prompt that gains 50 problems and loses 45 is usually noise (or two opposite biases). A prompt that gains 30 and loses 5 is signal.
 
-## Gen2 findings (April 2026)
+## Mathematical findings across generations
 
-Four parallel tracks were run against the 68.0% gen1_a baseline. `prompts/best.txt` today is the gen2 b_v3 winner at **70.5% (+2.5pp)**, verified at 70.0% on a second run. Key learnings:
+Current `best.txt` is the gen2 b_v3 winner at **70.5% on hard3** (verified 70.0% on a second independent run), up from 65.8% at the start of gen1. The gains came from naming specific recurring fallacies and refuting each with a concrete small-magma counterexample. The findings below describe the mathematics of what the model gets right and wrong on implication problems.
 
-### Signal — what worked
-- **Anti-fallacy exemplar (b_v3, +1.5pp on top of F9)**: a 3-element Cayley table BRUTE-FORCE VERIFIED against 11 of the 87 FPs in the current best, targeting the pseudo-projection cluster. Use a computational tool to verify the table; do NOT write exemplars the model will just copy without the table actually refuting them.
-- **F9 rule (pseudo-projection, +1.0pp alone)**: "E1 with x on BOTH sides (e.g. `x=x*T` or `x=(T)*x`, T depth ≥ 2) is NOT R2; do NOT conclude `a*b=a` or `a*b=b`." Tight, single-pattern rule paired with an exemplar.
-- **Failure clustering first**: read `runs/hard3_best.jsonl --filter failures`, count the recurring fallacy patterns, pick the largest cluster to target — then verify any counterexample empirically before adding.
+### Where the errors live — FP-heavy, three recurring fallacies
 
-### Confirmed dead ends
-- **Porting rules from losing prompts**: gen1_b's three "survivors" (extra-var gate, row-swap Cayley, F2) all regress when grafted onto `best.txt`. Extra-var gate −4.6pp; row-swap exemplar −6.9pp (redundant with existing EXAMPLE D); F2 noise. `best.txt` is a tight local optimum; single additions from elsewhere don't compose.
-- **Cross-validation on hard1+hard2 (gen2-c)**: best.txt scores 52.8% on hard12 vs 68.0% on hard3 — a 15pp generalization gap. We may be overfitting. Private-test performance is uncertain. No prompt beat baseline on hard12.
-- **Ultra-tight rebuild (gen2-d)**: 4.4 KB from scratch reaches 66.2% (−1.8pp, half the size). The core 66pp is carried by task statement + output format + core collapse rule + 2–3 exemplars; the last 2pp is the *ecosystem* (shape hints + fallacy list + mutually reinforcing exemplars calibrating F-rec). Alternate local optimum with more headroom, but no direct gain.
+On the current best.txt's hard3 failures, false positives outnumber false negatives ~87 to ~41. The FPs cluster into three shapes:
 
-### Process lessons
-- **Fix your harness before spawning agents.** `--max-errors=10` was killing gen2 runs mid-flight on Cerebras 429s (a transient failure). Reclassifying `ApiError` as transient + defaulting `--max-errors=0` let b_v3's full run complete; before the fix, it was aborting at n=129.
-- **"Don't stack" is real**: v1 added an exemplar with "do NOT" warning language → −3pp (leaked into unrelated cases). v4 added an F10 rule on top of the v3 winner → −0.8pp (rule stacking interference).
-- **Run twice at the same sha before trusting a winner.** b_v3 scored 70.5% and 70.0% on two runs.
+1. **Pseudo-projection (~30+ FPs, largest cluster).** When `E1` has `x` on *both* sides and RHS depth ≥ 2 — e.g. `x = x*(x*(y*z))`, `x = (x*T)*x`, `x = (T)*x` — the model claims E1 "forces left-projection" or "forces right-projection" (i.e. `a*b = a` or `a*b = b` as a derived law) and then collapses E2 accordingly. This is unsound: having `x` on both sides does NOT give you projection. Witness (b_v3's Example G): `M = {0,1,2}` with the Cayley table
+   ```
+    * | 0 1 2
+    0 | 0 0 0
+    1 | 1 1 0
+    2 | 1 2 2
+   ```
+   Here `2*0 = 1`, so the magma is not left-projective. But `E1 = x*(x*(y*z))` holds on all 27 triples, while `E2 = ((x*(y*x))*x)*x` breaks at `x=1, y=2`. This exact table refutes 11 of the 87 FPs, all sharing the same structural shape.
+2. **Fabricated singleton / constant-magma collapse (~50 FPs).** Model chains non-confluent rewrites to "derive" `x = y`, then claims M is a singleton so E2 holds trivially. Non-confluent rewriting produces no universal identity — this derivation is never sound. Not yet fully refuted by a single exemplar; this is the largest remaining unaddressed cluster.
+3. **Fabricated substitution (~8 FPs).** Model invents a substitution σ containing variables that weren't free in `E1`. Formally, only variable substitutions `σ : Vars(E1) → Terms` are legal.
 
-## Gen1 findings (earlier)
+### Single-exemplar clusters that DO get fixed
 
-Four parallel tracks were run against the 65.8% baseline. Gen1_a winner reached **68.0% (+2.2pp)**. Learnings:
+- **"y-only-inside-a-subterm"** (gen1_a's EXAMPLE F, +2pp): when `E1 = x = x*(y*(x*x))`, model assumes the `y*(x*x)` subterm is y-independent and claims E1 collapses E2. Refuted by `a*b := f(b)` with `f³ = id` on `M = {0,1,2}`: E1 holds (`f(f(f(a))) = a`), but E2 `x*x = (x*y)*(x*x)` breaks because `f(x)` varies with y.
+- **Pseudo-projection** (b_v3's F9 rule + Example G, +2.5pp): as above.
 
-### Signal — things that worked
-- **Anti-fallacy exemplar (gen1_a, +~2pp)**: a 20-line FALSE worked example that *names the fallacy* ("y occurs only inside a subterm — do NOT claim that subterm is y-independent") and refutes it with a concrete 3-cycle magma. Anti-fallacy exemplars with concrete counterexamples are the dominant win mechanism.
-- **Lean-TRUE final tiebreaker**: changing the unresolved-case default from FALSE → TRUE is worth ~5pp in the presence of a high-T-precision prompt (confirmed by both gen1_a and gen1_c).
-- **Hard extra-variable gate (gen1_b G1)**: "E2 has a free variable not in E1 → FALSE" is clean, absolute, and model-executable. Not yet ported to `best.txt`.
-- **Row-swap Cayley exemplar (gen1_b EX3)**: M={0,1}, a·b := f(a), f involution — defeats the "(x*y)*z = x forces left-projection" fallacy. Stealable.
-- **Anti-iterated-self-rewrite rule (gen1_b F2)**: when E1 is `x = x * T(...)`, model treats it as an infinite rewrite rule; explicit ban helps.
+Each of these gains came from (a) naming the shape precisely, (b) citing a concrete small-magma witness, (c) verifying the witness by brute force before writing it in. Textual "do NOT" warning language, without a counterexample attached, regressed the prompt (b_v1: −3pp) — the warnings leak into unrelated cases and over-generalize the fallacy pattern. The working form is a FALSE-verdict worked example showing the refutation, not an imperative warning.
 
-### Dead ends — ruled out
-- **Mirror-duality cross-check (gen1_d)**: 60.5%. Model can't reliably execute the swap; adds complexity without signal.
-- **Classical text-keyed landmark table (gen1_c)**: `x = x`, `x = y`, `x*y = y*x`, `x*y = z*w`, associativity, etc. appear in only ~1.3% of hard3 problems. Essentially a no-op. (A structural *anchor-shape* classification of single-variable laws has real base-rate signal, but the model over-applies it as a rule.)
-- **M1–M6 "sweep" procedures (gen1_b v1)**: model skips the procedure and concludes "all pass → TRUE."
-- **Additive TRUE exemplars on balanced prompts (gen1_b v6)**: dropped T-rec 14pp for no obvious reason. Small prompts are fragile — don't add speculatively.
+### What the model cannot do in this domain
 
-### Process — what the good iteration loop looked like
-- The winner found its signal on iter 5 of 6. It regressed on iter 4 before improving. Budget at least 5 iterations per track.
-- Snapshots saved per-run via the harness are essential; gen1_a's intermediate wins were all recoverable from `runs/hard3_gen1_a_*.prompt.txt`.
-- A cutoff (`--cutoff 263 --cutoff-margin 5`) lets obviously-losing runs die early without aborting near-miss contenders.
+Confirmed by direct probing and by the failure modes above:
+
+- **Multi-step rewriting** past 2–3 rewrite steps — it loses track of substitutions.
+- **Cayley-table verification** — will write a 2- or 3-element table and claim E1 holds on it when substitution fails.
+- **Distinguishing "forced by E1" from "consistent with E1"** — the root of the pseudo-projection family.
+- **Mirror/dual transformation** — gen1_d tried teaching the L↔R swap (`a*b ↔ b*a`) and asking the model to cross-check. Result: 60.5% (−5pp). The model can't reliably execute the swap.
+- **Equation-ID or named-equation recall** — asking for "the Equation IDs of commutativity" returns fabricated IDs like `eq-2, eq-3, eq-4` (real: 43, 4512, …). Never cite IDs or names; the model hallucinates them.
+- **Rule-driven sweeps** — any "procedure" with numbered steps (M1–M6 etc.) gets skipped; the model just writes `VERDICT: TRUE`.
+
+### What the model DOES do reliably
+
+- Pattern-matches structural cues: left-anchored vs migrating variables, `x = x*T` shapes, absorption shapes, variable-count mismatch.
+- Follows tight few-shot exemplars format-for-format.
+- Executes short substitution chains (≤3 steps) when the prompt explicitly structures them.
+- Recognizes when `E2 = E1[σ]` as a trivial TRUE.
+
+### Bias profile
+
+`gpt-oss-120b`'s default prior on implication problems is ~71% TRUE (vs ~49% ground truth on hard3). Implications for prompt design:
+- Strong TRUE bias is acceptable if TRUE-precision is high. Current best sits at T-rec ~84, F-rec ~57, predicts TRUE ~80% of the time; a high-T-precision prompt can sit in that regime and still win.
+- A **"lean TRUE" final tiebreaker** for unresolved cases is worth ~5pp over lean-FALSE (confirmed by gen1_a and gen1_c, each finding this independently).
+- Attempts to balance T-rec/F-rec (gen1_b's FALSE-leaning rebuild, gen2-b's v1 over-correction) collapse accuracy to ~52–65%. Over-correcting to FALSE hits a floor around 51.2% (a 100%-FALSE prompt's score).
+
+### Distribution sensitivity (hard3 vs hard1+hard2)
+
+gen2-c ran best.txt against `hard1 ∪ hard2` (269 problems) as a held-out distribution:
+- **Gap: 68.0% (hard3) vs 52.8% (hard12)** — 15pp. That's larger than problem-difficulty alone explains.
+- On hard12 the same prompt is heavily TRUE-biased (82% TRUE predicted vs 46% ground truth); the FP profile is different.
+- **Rules that win on hard3 can LOSE on hard12.** The "E2 has free var not in E1 → FALSE" gate from gen1_b: on hard3 it looks clean (the extra-var-bearing problems are disproportionately FALSE there), but on hard12 only 59% of extra-var-bearing problems are FALSE — the gate is net −3.5pp.
+- **Classical text-keyed landmarks** (`x=x`, `x=y`, `x*y=y*x`, `x*y=z*w`, associativity, etc.) appear in ~1.3% of hard3 problems; a lookup table keyed on these shapes is essentially a no-op. The private test set's distribution is unknown, so their value there is speculative.
+
+### What stayed the same after 11 iterations of gen2
+
+- `best.txt` is a tight local optimum around `(T-rec ~84, F-rec ~57)`. Grafting single rules from losing prompts (extra-var gate, row-swap Cayley, F2 anti-self-rewrite) onto it regresses the score −4 to −7pp. The working prompt's pieces mutually calibrate each other; standalone wins from other prompts don't compose.
+- An ultra-tight 4.4 KB rebuild (gen2-d) reaches 66.2% — about 66 of the 68 points are carried by task statement + output format + the one core collapse rule + 2–3 exemplars. The remaining 2–4 points come from the *ecosystem* (shape hints + fallacy list + multiple exemplars mutually reinforcing F-rec calibration). No single rule in that ecosystem is individually load-bearing; removing one at a time is measurable but small.
 
 ## Ideas to push past 70.5%
 
