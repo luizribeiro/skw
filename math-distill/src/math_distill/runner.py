@@ -250,7 +250,7 @@ async def _run_one(
         )
 
 
-_TRANSIENT_ERROR_NAMES = {"TimeoutError", "_Transient"}
+_TRANSIENT_ERROR_NAMES = {"TimeoutError", "_Transient", "ApiError"}
 
 
 async def run_eval(
@@ -331,7 +331,7 @@ async def run_eval(
                 out = on_result(result)
                 if asyncio.iscoroutine(out):
                     await out
-            if max_errors is not None and persistent_errors >= max_errors and aborted_reason is None:
+            if max_errors and persistent_errors >= max_errors and aborted_reason is None:
                 aborted_reason = f"persistent error count reached --max-errors={max_errors}"
                 for t in tasks:
                     if not t.done():

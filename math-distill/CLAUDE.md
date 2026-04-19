@@ -82,9 +82,9 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 
 `leaderboard` hides partial runs (n less than the largest run on the same set) by default; add `--partial` to see them dimmed in a secondary table. It also recurses into `prompts/` subdirectories, so per-track layouts like `prompts/gen2/a_v1.txt` work transparently.
 
-`run --max-errors N` (default 10) aborts when too many non-transient errors land in a row. Use this so a 402 quota or 401 auth doesn't burn 400 problems.
+`run --cutoff N [--cutoff-margin M]` is the primary mechanism for killing losing runs early. Aborts when the best possible final score can no longer reach `N` correct (margin `M` default 5 leaves slack for near-misses). Errors that don't produce a verdict naturally count against best-case, so a totally-broken provider trips the cutoff after `total − N + margin` failures. For prompt iteration against a known baseline, pass `--cutoff` equal to the baseline's correct count (e.g. 263 for the current best on hard3).
 
-`run --cutoff N [--cutoff-margin M]` kills a losing run early when the best possible final score can no longer reach `N` correct (margin `M` default 5 leaves some slack for near-misses). For prompt iteration against a known baseline, pass `--cutoff` equal to the baseline's correct count (e.g. 263 for the current best on hard3) — runs that stack up losses early are aborted before burning the rest of the budget.
+`--max-errors N` (default 0 = disabled) is a secondary safety net for catastrophic provider-side failures. It only counts *persistent* errors — `TimeoutError` and API-layer retryable failures including `ApiError` (which covers Cerebras 429 quota) are classified transient and never trip the abort. Leave it off unless you have a specific need.
 
 ## Iteration recipe that works
 

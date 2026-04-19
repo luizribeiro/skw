@@ -307,8 +307,10 @@ def _parser() -> argparse.ArgumentParser:
                      help="Don't save per-result JSONL at all")
     run.add_argument("--baseline", "-b", type=Path, default=None,
                      help="Path to a prior --save JSONL; show delta vs this run")
-    run.add_argument("--max-errors", type=int, default=10,
-                     help="Abort run if non-transient error count crosses this (default: 10; 0 disables)")
+    run.add_argument("--max-errors", type=int, default=0,
+                     help="Abort run if non-transient error count crosses this (default: 0 = disabled). "
+                          "Prefer --cutoff for aborting losing runs; this flag only helps for "
+                          "catastrophic provider-side failures that aren't caught by per-call retries.")
     run.add_argument("--cutoff", type=int, default=None,
                      help="Abort when the run can no longer reach N correct answers even if every "
                           "remaining problem is right (e.g. pass the baseline's correct count to "
