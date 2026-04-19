@@ -67,9 +67,10 @@ math-distill/
 1. **Pick or edit a cheatsheet** in `prompts/`. `default.txt` is the minimal upstream template, `iter6.txt` a moderate handcrafted version, `best.txt` the current top scorer (70.5% on hard3). Copy one of these to a new versioned file under a per-generation subdirectory (e.g. `prompts/gen3/a_v1.txt`) and iterate. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem. Pass a non-default prompt via `--prompt prompts/...` or by editing `template = ...` in your config.
 2. **Run on a fast host first.** `uv run math-distill run -c configs/fast.toml --limit 20 --save runs/v1.jsonl --verbose`. On Cerebras this takes ~1 s/problem vs ~30 s on DeepInfra. Scores on `fast.toml` are **not** leaderboard-equivalent; use them only for relative comparison between prompt variants.
 3. **Inspect failures** — `uv run math-distill inspect runs/v1.jsonl` shows each failing problem with equations, expected verdict, and the full model response in a framed panel.
-4. **Iterate** — tweak the cheatsheet, rerun, compare results tables.
-5. **Score-parity check** — once happy, run against the pinned providers for a true leaderboard-comparable number: `uv run math-distill run --limit 200 --save runs/pinned.jsonl`.
-6. **Submit** — upload the winning cheatsheet to the competition platform.
+4. **Tight debug loop** — for a specific failure, re-run just that problem with a prompt variant: `uv run math-distill run --id hard3_0042 --prompt prompts/gen3/a_v2.txt --no-save`. On Cerebras this is sub-second feedback per problem — invaluable for dialing in a Cayley counterexample or a fallacy rule before paying for a full 400-problem run.
+5. **Iterate** — tweak the cheatsheet, rerun on full hard3, compare results tables.
+6. **Score-parity check** — once happy, run against the pinned providers for a true leaderboard-comparable number: `uv run math-distill run --limit 200 --save runs/pinned.jsonl`.
+7. **Submit** — upload the winning cheatsheet to the competition platform.
 
 ## CLI reference
 

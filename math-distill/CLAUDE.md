@@ -90,11 +90,12 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 ## Iteration recipe that works
 
 1. **Diagnose first**: `inspect --grep` for the failure mode you want to fix. Count: `wc -l <(grep -l whatever ...)`.
-2. **Make ONE narrow change** to the prompt — adding a single rule, tightening a precondition, swapping an exemplar.
-3. **Run on full hard3** (not the 20-problem set).
-4. **Look at the bias breakdown** in the result table. If T-rec moved 20pp, you over-corrected.
-5. **Compare against your best**: `compare runs/hard3_best.jsonl runs/hard3_v9.jsonl --detail`. Look at what you LOST, not just what you gained.
-6. **Rule of thumb**: a prompt that gains 50 problems and loses 45 is usually noise (or two opposite biases). A prompt that gains 30 and loses 5 is signal.
+2. **Prototype the fix against a handful of specific failures** with `run --id hard3_0042 hard3_0107 --no-save`. Sub-second on Cerebras — you can try 5 prompt variants against the same 2–3 representative problems in a minute before committing to a 400-problem run. This is the single highest-leverage debugging move.
+3. **Make ONE narrow change** to the prompt — adding a single rule, tightening a precondition, swapping an exemplar.
+4. **Run on full hard3** (not the 20-problem set).
+5. **Look at the bias breakdown** in the result table. If T-rec moved 20pp, you over-corrected.
+6. **Compare against your best**: `compare runs/hard3_best.jsonl runs/hard3_v9.jsonl --detail`. Look at what you LOST, not just what you gained.
+7. **Rule of thumb**: a prompt that gains 50 problems and loses 45 is usually noise (or two opposite biases). A prompt that gains 30 and loses 5 is signal.
 
 ## Mathematical findings across generations
 
