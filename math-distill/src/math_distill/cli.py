@@ -310,7 +310,9 @@ def _cmd_leaderboard(args) -> int:
 
 def _cmd_cleanup(args) -> int:
     import fnmatch
+    import time
     from collections import defaultdict
+    from .leaderboard import RUNNING_MTIME_WINDOW_SECS
 
     console = Console()
     runs_dir: Path = args.runs_dir
@@ -327,14 +329,29 @@ def _cmd_cleanup(args) -> int:
         problems_key = stem_no_suffix.rsplit("_", 1)[0] if "_" in stem_no_suffix else stem_no_suffix
         by_set[problems_key].append((path, n))
 
+    now = time.time()
     to_delete: list[Path] = []
+    skipped_running: list[Path] = []
     for key, entries in by_set.items():
         if args.problems and not fnmatch.fnmatch(key, args.problems):
             continue
         max_n = max(n for _, n in entries)
         for path, n in entries:
-            if n < max_n:
-                to_delete.append(path)
+            if n >= max_n:
+                continue
+            if now - path.stat().st_mtime < RUNNING_MTIME_WINDOW_SECS:
+                skipped_running.append(path)
+                continue
+            to_delete.append(path)
+
+    if skipped_running:
+        console.print(
+            f"[dim]skipped {len(skipped_running)} still-running run(s) "
+            f"(mtime < {RUNNING_MTIME_WINDOW_SECS}s ago)[/]"
+        )
+        for path in skipped_running:
+            console.print(f"  [dim]{path.name}[/]")
+        console.print()
 
     if not to_delete:
         console.print("[dim]nothing to clean up[/]")

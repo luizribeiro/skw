@@ -4,9 +4,12 @@ import fnmatch
 import hashlib
 import json
 import re
+import time
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+
+RUNNING_MTIME_WINDOW_SECS = 60
 
 from rich.console import Console
 from rich.table import Table
@@ -233,7 +236,13 @@ def _render_table(
             sha_display,
         ]
         if show_reason:
-            row.append((s.aborted_reason or "partial (pre-meta)")[:60])
+            if s.aborted_reason:
+                status = s.aborted_reason[:60]
+            elif time.time() - s.mtime < RUNNING_MTIME_WINDOW_SECS:
+                status = "[bold green]running[/]"
+            else:
+                status = "partial (pre-meta)"
+            row.append(status)
         row.append(s.path.name)
         table.add_row(*row)
     console.print(table)
