@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -74,6 +75,12 @@ def _snapshot_prompt(save_path: Path, prompt_text: str) -> None:
     save_path.with_suffix(".prompt.txt").write_text(prompt_text, encoding="utf-8")
 
 
+def _write_meta(save_path: Path, meta: dict) -> None:
+    save_path.with_suffix(".meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
+    )
+
+
 async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -> int:
     problems = load_problems(cfg.problems.path, cfg.problems.limit)
     models = select_models(cfg)
@@ -124,6 +131,15 @@ async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -
     if save_fh:
         save_fh.close()
 
+    if save_path and aborted:
+        n_completed = sum(s.total for s in summaries.values()) // max(len(summaries), 1)
+        _write_meta(save_path, {
+            "aborted_reason": aborted,
+            "n_completed": n_completed,
+            "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit)),
+            "prompt_sha": prompt_sha,
+        })
+
     if aborted:
         console.print(f"\n[red bold]aborted:[/] {aborted}")
 
@@ -170,6 +186,14 @@ async def _cmd_run_jsonl(cfg, args, save_path: Path | None) -> int:
     )
     if save_fh:
         save_fh.close()
+    if save_path and aborted:
+        n_completed = sum(s.total for s in summaries.values()) // max(len(summaries), 1)
+        _write_meta(save_path, {
+            "aborted_reason": aborted,
+            "n_completed": n_completed,
+            "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit)),
+            "prompt_sha": prompt_sha,
+        })
     print(json.dumps({
         "summary": {
             alias: {
@@ -284,6 +308,65 @@ def _cmd_leaderboard(args) -> int:
     )
 
 
+def _cmd_cleanup(args) -> int:
+    import fnmatch
+    from collections import defaultdict
+
+    console = Console()
+    runs_dir: Path = args.runs_dir
+    if not runs_dir.exists():
+        console.print(f"[red]no runs dir: {runs_dir}[/]")
+        return 2
+
+    by_set: dict[str, list[tuple[Path, int]]] = defaultdict(list)
+    for path in sorted(runs_dir.glob("*.jsonl")):
+        n = sum(1 for line in path.open() if line.strip())
+        if n == 0:
+            continue
+        stem_no_suffix = re.sub(r"_(\d+)$", "", path.stem)
+        problems_key = stem_no_suffix.rsplit("_", 1)[0] if "_" in stem_no_suffix else stem_no_suffix
+        by_set[problems_key].append((path, n))
+
+    to_delete: list[Path] = []
+    for key, entries in by_set.items():
+        if args.problems and not fnmatch.fnmatch(key, args.problems):
+            continue
+        max_n = max(n for _, n in entries)
+        for path, n in entries:
+            if n < max_n:
+                to_delete.append(path)
+
+    if not to_delete:
+        console.print("[dim]nothing to clean up[/]")
+        return 0
+
+    total_bytes = 0
+    for jsonl_path in sorted(to_delete):
+        siblings = [
+            jsonl_path,
+            jsonl_path.with_suffix(".prompt.txt"),
+            jsonl_path.with_suffix(".meta.json"),
+        ]
+        for p in siblings:
+            if p.exists():
+                total_bytes += p.stat().st_size
+
+    verb = "would delete" if args.dry_run else "deleting"
+    console.print(
+        f"[bold]{verb}[/] {len(to_delete)} partial run(s) "
+        f"([dim]~{total_bytes / 1024:.0f} KB incl. .prompt.txt + .meta.json[/])"
+    )
+    for jsonl_path in sorted(to_delete):
+        console.print(f"  [dim]{jsonl_path.name}[/]")
+        if not args.dry_run:
+            for p in [jsonl_path, jsonl_path.with_suffix(".prompt.txt"), jsonl_path.with_suffix(".meta.json")]:
+                if p.exists():
+                    p.unlink()
+    if args.dry_run:
+        console.print("\n[dim]re-run with --execute to actually delete[/]")
+    return 0
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="math-distill",
@@ -358,10 +441,17 @@ def _parser() -> argparse.ArgumentParser:
                     help="Also show runs that didn't cover all problems (hidden by default)")
     lb.set_defaults(func=_cmd_leaderboard)
 
+    cu = sub.add_parser("cleanup", help="Delete partial runs (n < max(n) per problem-set) and their siblings")
+    cu.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    cu.add_argument("--problems", default=None, help="Filter to problem-set glob (e.g. 'hard3*')")
+    cu.add_argument("--execute", dest="dry_run", action="store_false",
+                    help="Actually delete (default is dry-run)")
+    cu.set_defaults(func=_cmd_cleanup, dry_run=True)
+
     return p
 
 
-_KNOWN_CMDS = {"run", "inspect", "score", "compare", "leaderboard", "-h", "--help"}
+_KNOWN_CMDS = {"run", "inspect", "score", "compare", "leaderboard", "cleanup", "-h", "--help"}
 
 
 def main(argv: list[str] | None = None) -> int:

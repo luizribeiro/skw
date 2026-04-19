@@ -28,6 +28,7 @@ class RunStats:
     avg_tokens_out: float
     median_latency: float
     mtime: float
+    aborted_reason: str | None = None
 
     @property
     def acc(self) -> float:
@@ -75,6 +76,15 @@ def _scan_run(path: Path, prompts_dir: Path, known_prompts: set[str]) -> RunStat
         return None
     problem_set, prompt_name = _parse_run_filename(path.stem, known_prompts)
 
+    aborted_reason: str | None = None
+    meta_path = path.with_suffix(".meta.json")
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            aborted_reason = meta.get("aborted_reason")
+        except (OSError, json.JSONDecodeError):
+            pass
+
     recorded_sha: str | None = None
     for r in records:
         if r.get("prompt_sha"):
@@ -106,6 +116,7 @@ def _scan_run(path: Path, prompts_dir: Path, known_prompts: set[str]) -> RunStat
         avg_tokens_out=(sum(tokens) / len(tokens)) if tokens else 0.0,
         median_latency=(lats[len(lats) // 2]) if lats else 0.0,
         mtime=path.stat().st_mtime,
+        aborted_reason=aborted_reason,
     )
 
 
@@ -161,6 +172,7 @@ def render_leaderboard(
                 partial,
                 top,
                 dim=True,
+                show_reason=True,
             )
         elif partial:
             console.print(
@@ -177,6 +189,7 @@ def _render_table(
     items: list[RunStats],
     top: int | None,
     dim: bool = False,
+    show_reason: bool = False,
 ) -> None:
     if not items:
         return
@@ -196,6 +209,8 @@ def _render_table(
     table.add_column("Tokens/out", justify="right", style="dim")
     table.add_column("Median", justify="right", style="dim")
     table.add_column("sha", justify="right", style="dim")
+    if show_reason:
+        table.add_column("status", style="yellow")
     table.add_column("file", justify="right", style="dim")
     for s in items:
         current = current_prompt_shas.get(s.prompt_name)
@@ -206,7 +221,7 @@ def _render_table(
             acc_style = "dim"
         else:
             acc_style = "bold green" if s.acc >= 0.6 else ("yellow" if s.acc >= 0.5 else "red")
-        table.add_row(
+        row = [
             s.prompt_name,
             f"[{acc_style}]{s.acc * 100:5.1f}%[/]",
             f"{s.correct}/{s.n}",
@@ -216,7 +231,10 @@ def _render_table(
             f"{s.avg_tokens_out:6.0f}",
             f"{s.median_latency:5.1f}s",
             sha_display,
-            s.path.name,
-        )
+        ]
+        if show_reason:
+            row.append((s.aborted_reason or "partial (pre-meta)")[:60])
+        row.append(s.path.name)
+        table.add_row(*row)
     console.print(table)
     console.print()
