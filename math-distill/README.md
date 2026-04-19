@@ -87,6 +87,8 @@ Evaluate a prompt against selected models.
 | `--no-save` | off | Skip saving entirely |
 | `-b / --baseline PATH` | — | Compare against a prior `--save` JSONL; adds delta table + regression list |
 | `--max-errors N` | 10 | Abort the run when persistent (non-transient) errors cross this; pass `0` to disable |
+| `--cutoff N` | — | Abort when best-case (everything remaining correct) still can't reach N correct. Pair with `--cutoff-margin` to allow slack. |
+| `--cutoff-margin N` | 5 | Problems of slack under `--cutoff` before aborting — keeps near-miss runs alive. |
 | `--jsonl` | off | Stream JSONL to stdout instead of pretty UI |
 | `-v / --verbose` | off | Print one line per result as they complete |
 

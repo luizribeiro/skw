@@ -257,6 +257,8 @@ async def run_eval(
     cfg: Config,
     on_result: Callable[[ProblemResult], Awaitable[None] | None] | None = None,
     max_errors: int | None = None,
+    cutoff: int | None = None,
+    cutoff_margin: int = 0,
 ) -> tuple[dict[str, ModelSummary], str | None]:
     template = cfg.prompt.template.read_text(encoding="utf-8")
     problems = load_problems(cfg.problems.path, cfg.problems.limit)
@@ -335,5 +337,17 @@ async def run_eval(
                     if not t.done():
                         t.cancel()
                 break
+            if cutoff is not None and aborted_reason is None:
+                total = len(problems)
+                best_case = s.correct + (total - s.total)
+                if best_case < cutoff - cutoff_margin:
+                    aborted_reason = (
+                        f"best-case {best_case}/{total} for {result.model} "
+                        f"below --cutoff={cutoff} (margin={cutoff_margin})"
+                    )
+                    for t in tasks:
+                        if not t.done():
+                            t.cancel()
+                    break
 
     return summaries, aborted_reason

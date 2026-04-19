@@ -83,6 +83,8 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 
 `run --max-errors N` (default 10) aborts when too many non-transient errors land in a row. Use this so a 402 quota or 401 auth doesn't burn 400 problems.
 
+`run --cutoff N [--cutoff-margin M]` kills a losing run early when the best possible final score can no longer reach `N` correct (margin `M` default 5 leaves some slack for near-misses). For prompt iteration against a known baseline, pass `--cutoff` equal to the baseline's correct count (e.g. 263 for the current best on hard3) — runs that stack up losses early are aborted before burning the rest of the budget.
+
 ## Iteration recipe that works
 
 1. **Diagnose first**: `inspect --grep` for the failure mode you want to fix. Count: `wc -l <(grep -l whatever ...)`.

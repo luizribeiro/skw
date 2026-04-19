@@ -116,7 +116,10 @@ async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -
                 save_fh.write(json.dumps(_result_dict(r, prompt_sha), ensure_ascii=False) + "\n")
                 save_fh.flush()
 
-        summaries, aborted = await run_eval(cfg, on_result=on_result, max_errors=args.max_errors)
+        summaries, aborted = await run_eval(
+            cfg, on_result=on_result, max_errors=args.max_errors,
+            cutoff=args.cutoff, cutoff_margin=args.cutoff_margin,
+        )
 
     if save_fh:
         save_fh.close()
@@ -161,7 +164,10 @@ async def _cmd_run_jsonl(cfg, args, save_path: Path | None) -> int:
             save_fh.write(line + "\n")
             save_fh.flush()
 
-    summaries, aborted = await run_eval(cfg, on_result=on_result, max_errors=args.max_errors)
+    summaries, aborted = await run_eval(
+        cfg, on_result=on_result, max_errors=args.max_errors,
+        cutoff=args.cutoff, cutoff_margin=args.cutoff_margin,
+    )
     if save_fh:
         save_fh.close()
     print(json.dumps({
@@ -303,6 +309,13 @@ def _parser() -> argparse.ArgumentParser:
                      help="Path to a prior --save JSONL; show delta vs this run")
     run.add_argument("--max-errors", type=int, default=10,
                      help="Abort run if non-transient error count crosses this (default: 10; 0 disables)")
+    run.add_argument("--cutoff", type=int, default=None,
+                     help="Abort when the run can no longer reach N correct answers even if every "
+                          "remaining problem is right (e.g. pass the baseline's correct count to "
+                          "kill losing runs early)")
+    run.add_argument("--cutoff-margin", type=int, default=5,
+                     help="Slack on --cutoff: abort only when best-case drops below (cutoff - margin). "
+                          "Default 5 lets near-miss runs still finish.")
     run.add_argument("--verbose", "-v", action="store_true")
     run.set_defaults(func=_cmd_run)
 
