@@ -10,6 +10,7 @@ from pathlib import Path
 class ProblemsCfg:
     path: Path
     limit: int | None = None
+    ids: list[str] | None = None
 
 
 @dataclass

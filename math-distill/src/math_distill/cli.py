@@ -82,7 +82,7 @@ def _write_meta(save_path: Path, meta: dict) -> None:
 
 
 async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -> int:
-    problems = load_problems(cfg.problems.path, cfg.problems.limit)
+    problems = load_problems(cfg.problems.path, cfg.problems.limit, cfg.problems.ids)
     models = select_models(cfg)
     total_per_model = len(problems)
     prompt_text = cfg.prompt.template.read_text(encoding="utf-8")
@@ -136,7 +136,7 @@ async def _cmd_run_pretty(cfg, console: Console, args, save_path: Path | None) -
         _write_meta(save_path, {
             "aborted_reason": aborted,
             "n_completed": n_completed,
-            "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit)),
+            "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit, cfg.problems.ids)),
             "prompt_sha": prompt_sha,
         })
 
@@ -191,7 +191,7 @@ async def _cmd_run_jsonl(cfg, args, save_path: Path | None) -> int:
         _write_meta(save_path, {
             "aborted_reason": aborted,
             "n_completed": n_completed,
-            "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit)),
+            "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit, cfg.problems.ids)),
             "prompt_sha": prompt_sha,
         })
     print(json.dumps({
@@ -217,6 +217,8 @@ def _cmd_run(args) -> int:
     cfg = load_config(args.config)
     if args.limit is not None:
         cfg.problems.limit = args.limit
+    if args.id:
+        cfg.problems.ids = args.id
     if args.models:
         cfg.provider.models = args.models
     if args.concurrency is not None:
@@ -255,7 +257,7 @@ def _cmd_run(args) -> int:
                 _write_meta(save_path, {
                     "aborted_reason": "interrupted by user (KeyboardInterrupt)",
                     "n_completed": n_completed,
-                    "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit)),
+                    "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit, cfg.problems.ids)),
                     "prompt_sha": _prompt_sha(prompt_text),
                 })
             except Exception:
@@ -406,6 +408,8 @@ def _parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="Run evaluation")
     run.add_argument("--config", "-c", type=Path, default=Path("configs/default.toml"))
     run.add_argument("--limit", "-n", type=int, default=None)
+    run.add_argument("--id", nargs="+", default=None,
+                     help="Run only these specific problem IDs (e.g. --id hard3_0042 hard3_0107)")
     run.add_argument("--models", "-m", nargs="*")
     run.add_argument("--concurrency", "-j", type=int, default=None)
     run.add_argument("--prompt", "-p", type=Path, default=None)

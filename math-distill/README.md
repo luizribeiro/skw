@@ -83,6 +83,7 @@ Evaluate a prompt against selected models.
 | `-p / --prompt PATH` | from config | Override the cheatsheet file |
 | `--problems PATH` | from config | Override the problems JSONL (e.g. `data/normal.jsonl`) |
 | `-n / --limit N` | from config | Cap problem count |
+| `--id ID1 ID2 ...` | — | Run only these specific problem IDs (e.g. `--id hard3_0042 hard3_0107`). Useful for debug-loop iteration on a handful of specific failures. |
 | `-m / --models A B ...` | from config | Subset of model aliases to run |
 | `-j / --concurrency N` | from config (8) | Max in-flight calls |
 | `--save PATH` | auto: `runs/{problems}_{prompt}.jsonl` | Explicit save path (collisions auto-suffix `_2`, `_3`, …). A sibling `.prompt.txt` snapshot of the exact cheatsheet used is written next to the JSONL. |

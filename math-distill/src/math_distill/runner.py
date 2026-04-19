@@ -165,12 +165,19 @@ def summarize_results(results: list[dict[str, Any]] | list[ProblemResult]) -> di
     return summaries
 
 
-def load_problems(path: Path, limit: int | None) -> list[dict[str, Any]]:
+def load_problems(
+    path: Path,
+    limit: int | None,
+    ids: list[str] | None = None,
+) -> list[dict[str, Any]]:
     problems: list[dict[str, Any]] = []
     with path.open(encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 problems.append(json.loads(line))
+    if ids:
+        wanted = set(ids)
+        problems = [p for p in problems if p.get("id") in wanted]
     return problems[:limit] if limit else problems
 
 
@@ -261,7 +268,7 @@ async def run_eval(
     cutoff_margin: int = 0,
 ) -> tuple[dict[str, ModelSummary], str | None]:
     template = cfg.prompt.template.read_text(encoding="utf-8")
-    problems = load_problems(cfg.problems.path, cfg.problems.limit)
+    problems = load_problems(cfg.problems.path, cfg.problems.limit, cfg.problems.ids)
     models = select_models(cfg)
 
     summaries: dict[str, ModelSummary] = {a: ModelSummary(model=a) for a in models}
