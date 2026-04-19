@@ -78,6 +78,7 @@ The CLI was built up specifically because we kept doing the same operations. Use
 | `compare A B [--detail]` | Bucket two runs into both-right / B-gained / B-lost / both-wrong. |
 | `leaderboard [--problems GLOB] [--prompt GLOB]` | See all saved runs ranked. SHA column shows `≠cur` if a prompt was edited after its run was saved. |
 | `run --id ID1 ID2 ...` | Run the model on a handful of specific problems only — tight debug loop for one or two failures. Pair with `--no-save` to avoid littering `runs/`. |
+| `inspect FILE --filter failures --ids-only` | Print just the IDs of failing problems, one per line. Pipe directly into `run --id $(…)` to re-test a prompt variant on every current failure. |
 
 Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect when a prompt file changed. A sibling `.prompt.txt` snapshot of the exact cheatsheet used is written next to every saved JSONL, so you can recover the prompt even if the source file was later overwritten. Run `score`/`compare`/`leaderboard` instead of writing one-off Python — they're already parameterized.
 
@@ -90,7 +91,13 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 ## Iteration recipe that works
 
 1. **Diagnose first**: `inspect --grep` for the failure mode you want to fix. Count: `wc -l <(grep -l whatever ...)`.
-2. **Prototype the fix against a handful of specific failures** with `run --id hard3_0042 hard3_0107 --no-save`. Sub-second on Cerebras — you can try 5 prompt variants against the same 2–3 representative problems in a minute before committing to a 400-problem run. This is the single highest-leverage debugging move.
+2. **Prototype the fix against a handful of specific failures** with `run --id hard3_0042 hard3_0107 --no-save`. Sub-second on Cerebras — you can try 5 prompt variants against the same 2–3 representative problems in a minute before committing to a 400-problem run. This is the single highest-leverage debugging move. To grab failing IDs automatically:
+   ```bash
+   uv run math-distill inspect runs/hard3_best.jsonl --filter failures --ids-only | head -5
+   # pipe into the run:
+   uv run math-distill run --no-save -p prompts/gen3/a_v2.txt \
+     --id $(uv run math-distill inspect runs/hard3_best.jsonl --filter failures --grep "projection" --ids-only | head -10)
+   ```
 3. **Make ONE narrow change** to the prompt — adding a single rule, tightening a precondition, swapping an exemplar.
 4. **Run on full hard3** (not the 20-problem set).
 5. **Look at the bias breakdown** in the result table. If T-rec moved 20pp, you over-corrected.

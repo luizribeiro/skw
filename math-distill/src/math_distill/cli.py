@@ -275,6 +275,7 @@ def _cmd_inspect(args) -> int:
         problem_id=args.problem,
         limit=args.limit,
         grep=args.grep,
+        ids_only=args.ids_only,
     )
 
 
@@ -446,6 +447,8 @@ def _parser() -> argparse.ArgumentParser:
     insp.add_argument("--limit", "-n", type=int, default=None)
     insp.add_argument("--grep", "-g", default=None,
                       help="Only show results whose reason or response_text matches this regex")
+    insp.add_argument("--ids-only", action="store_true",
+                      help="Print only problem IDs, one per line (pipe into 'run --id')")
     insp.set_defaults(func=_cmd_inspect)
 
     score = sub.add_parser("score", help="Compute summary stats from a saved JSONL (no re-run)")

@@ -62,6 +62,7 @@ def inspect_file(
     problem_id: str | None = None,
     limit: int | None = None,
     grep: str | None = None,
+    ids_only: bool = False,
 ) -> int:
     if not path.exists():
         console.print(f"[red]no such file: {path}[/]")
@@ -96,6 +97,15 @@ def inspect_file(
     filtered = [r for r in records if keep(r)]
     total = len(records)
     shown_records = filtered[:limit] if limit else filtered
+
+    if ids_only:
+        seen: set[str] = set()
+        for rec in shown_records:
+            pid = rec.get("problem_id")
+            if pid and pid not in seen:
+                seen.add(pid)
+                print(pid)
+        return 0
 
     console.print(
         f"[bold]inspect[/] [dim]{path}[/]  "

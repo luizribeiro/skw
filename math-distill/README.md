@@ -122,7 +122,7 @@ uv run math-distill inspect runs/hard3_iter6.jsonl --model gpt-oss-120b
 uv run math-distill inspect runs/hard3_iter6.jsonl --grep "forces.*projection"
 ```
 
-Shows model id, problem id, the two equations, expected verdict, latency/tokens/provider metadata, and the model's raw response in a framed panel. `--grep PATTERN` filters by case-insensitive regex over the verdict reason, response text, and equations.
+Shows model id, problem id, the two equations, expected verdict, latency/tokens/provider metadata, and the model's raw response in a framed panel. `--grep PATTERN` filters by case-insensitive regex over the verdict reason, response text, and equations. `--ids-only` emits only the problem IDs one per line — pipes directly into `run --id $(…)` for tight debug loops.
 
 ### `math-distill score`
 
