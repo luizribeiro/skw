@@ -1,0 +1,200 @@
+{"id": "hard3_0233", "index": 233, "difficulty": "hard", "eq1_id": 2119, "eq2_id": 4655, "equation1": "x = ((y * x) * z) * (w * x)", "equation2": "(x * y) * y = (x * z) * y", "answer": true}
+{"id": "hard3_0256", "index": 256, "difficulty": "hard", "eq1_id": 2410, "eq2_id": 2456, "equation1": "x = (y * (z * (z * w))) * x", "equation2": "x = (x * ((y * x) * x)) * x", "answer": true}
+{"id": "hard3_0240", "index": 240, "difficulty": "hard", "eq1_id": 2156, "eq2_id": 2097, "equation1": "x = ((y * y) * z) * (w * x)", "equation2": "x = ((y * x) * y) * (x * x)", "answer": true}
+{"id": "hard3_0062", "index": 62, "difficulty": "hard", "eq1_id": 419, "eq2_id": 842, "equation1": "x = x * (x * (y * (y * x)))", "equation2": "x = x * ((y * y) * (x * x))", "answer": false}
+{"id": "hard3_0266", "index": 266, "difficulty": "hard", "eq1_id": 2521, "eq2_id": 1879, "equation1": "x = (y * ((x * z) * z)) * x", "equation2": "x = (x * (y * z)) * (w * x)", "answer": true}
+{"id": "hard3_0370", "index": 370, "difficulty": "hard", "eq1_id": 3683, "eq2_id": 3593, "equation1": "x * x = (y * x) * (z * w)", "equation2": "x * y = z * ((x * z) * w)", "answer": false}
+{"id": "hard2_0037", "index": 37, "difficulty": "hard", "eq1_id": 3242, "eq2_id": 1251, "equation1": "x = (((y * z) * w) * w) * x", "equation2": "x = x * (((y * y) * y) * x)", "answer": true}
+{"id": "hard1_0025", "index": 25, "difficulty": "hard", "eq1_id": 3008, "eq2_id": 1131, "equation1": "x = ((y * (z * z)) * x) * y", "equation2": "x = y * ((y * (z * x)) * z)", "answer": false}
+{"id": "hard3_0360", "index": 360, "difficulty": "hard", "eq1_id": 3490, "eq2_id": 355, "equation1": "x * x = y * ((y * z) * w)", "equation2": "x * y = z * (w * y)", "answer": false}
+{"id": "hard_0143", "index": 143, "difficulty": "hard", "eq1_id": 830, "eq2_id": 1229, "equation1": "x = x * ((x * y) * (z * z))", "equation2": "x = x * (((x * y) * x) * y)", "answer": false}
+{"id": "hard3_0171", "index": 171, "difficulty": "hard", "eq1_id": 1510, "eq2_id": 2140, "equation1": "x = (y * x) * (z * (w * x))", "equation2": "x = ((y * y) * y) * (z * x)", "answer": false}
+{"id": "hard1_0037", "index": 37, "difficulty": "hard", "eq1_id": 1336, "eq2_id": 419, "equation1": "x = y * (((y * z) * y) * x)", "equation2": "x = x * (x * (y * (y * x)))", "answer": false}
+{"id": "hard_0045", "index": 45, "difficulty": "hard", "eq1_id": 1480, "eq2_id": 1882, "equation1": "x = (y * x) * (x * (x * z))", "equation2": "x = (x * (y * z)) * (w * w)", "answer": false}
+{"id": "hard3_0318", "index": 318, "difficulty": "hard", "eq1_id": 2931, "eq2_id": 2484, "equation1": "x = ((y * (x * z)) * w) * x", "equation2": "x = (x * ((y * z) * z)) * x", "answer": true}
+{"id": "hard3_0020", "index": 20, "difficulty": "hard", "eq1_id": 90, "eq2_id": 1428, "equation1": "x = y * (z * (z * x))", "equation2": "x = (x * x) * (x * (y * x))", "answer": true}
+{"id": "hard2_0196", "index": 196, "difficulty": "hard", "eq1_id": 2531, "eq2_id": 849, "equation1": "x = (y * ((y * x) * x)) * y", "equation2": "x = x * ((y * y) * (z * y))", "answer": false}
+{"id": "hard3_0128", "index": 128, "difficulty": "hard", "eq1_id": 1032, "eq2_id": 2076, "equation1": "x = x * ((x * (y * z)) * y)", "equation2": "x = ((x * y) * z) * (y * z)", "answer": false}
+{"id": "hard2_0082", "index": 82, "difficulty": "hard", "eq1_id": 3577, "eq2_id": 3798, "equation1": "x * y = y * ((z * w) * x)", "equation2": "x * y = (z * x) * (w * y)", "answer": true}
+{"id": "hard3_0204", "index": 204, "difficulty": "hard", "eq1_id": 1890, "eq2_id": 1303, "equation1": "x = (y * (x * x)) * (z * x)", "equation2": "x = y * (((x * z) * z) * x)", "answer": true}
+{"id": "hard_0058", "index": 58, "difficulty": "hard", "eq1_id": 4574, "eq2_id": 4438, "equation1": "x * (y * z) = (w * w) * z", "equation2": "x * (y * x) = (x * z) * x", "answer": false}
+{"id": "hard3_0117", "index": 117, "difficulty": "hard", "eq1_id": 943, "eq2_id": 3962, "equation1": "x = y * ((z * x) * (x * x))", "equation2": "x * y = (y * (y * x)) * y", "answer": true}
+{"id": "hard_0052", "index": 52, "difficulty": "hard", "eq1_id": 169, "eq2_id": 2056, "equation1": "x = (y * x) * (y * x)", "equation2": "x = ((x * y) * x) * (z * x)", "answer": true}
+{"id": "hard_0083", "index": 83, "difficulty": "hard", "eq1_id": 2089, "eq2_id": 900, "equation1": "x = ((y * x) * x) * (x * z)", "equation2": "x = y * ((x * z) * (z * w))", "answer": false}
+{"id": "hard3_0151", "index": 151, "difficulty": "hard", "eq1_id": 1243, "eq2_id": 4583, "equation1": "x = x * (((y * x) * y) * z)", "equation2": "(x * x) * x = (x * x) * y", "answer": false}
+{"id": "hard2_0116", "index": 116, "difficulty": "hard", "eq1_id": 1102, "eq2_id": 1237, "equation1": "x = y * ((x * (z * z)) * z)", "equation2": "x = x * (((x * y) * z) * w)", "answer": true}
+{"id": "hard3_0268", "index": 268, "difficulty": "hard", "eq1_id": 2525, "eq2_id": 3820, "equation1": "x = (y * ((x * z) * w)) * x", "equation2": "x * y = (z * z) * (x * y)", "answer": true}
+{"id": "hard3_0082", "index": 82, "difficulty": "hard", "eq1_id": 625, "eq2_id": 2646, "equation1": "x = x * (x * ((y * z) * x))", "equation2": "x = ((x * x) * (x * y)) * x", "answer": false}
+{"id": "hard3_0391", "index": 391, "difficulty": "hard", "eq1_id": 4392, "eq2_id": 4677, "equation1": "x * (x * x) = (y * z) * y", "equation2": "(x * y) * z = (y * x) * z", "answer": false}
+{"id": "hard2_0179", "index": 179, "difficulty": "hard", "eq1_id": 1485, "eq2_id": 4635, "equation1": "x = (y * x) * (x * (z * y))", "equation2": "(x * y) * x = (y * x) * x", "answer": false}
+{"id": "hard_0119", "index": 119, "difficulty": "hard", "eq1_id": 1927, "eq2_id": 3409, "equation1": "x = (y * (y * x)) * (z * x)", "equation2": "x * y = z * (y * (w * y))", "answer": true}
+{"id": "hard2_0183", "index": 183, "difficulty": "hard", "eq1_id": 4676, "eq2_id": 4282, "equation1": "(x * y) * z = (x * w) * u", "equation2": "x * (x * y) = x * (x * z)", "answer": false}
+{"id": "hard_0015", "index": 15, "difficulty": "hard", "eq1_id": 3265, "eq2_id": 4269, "equation1": "x * x = x * (y * (z * y))", "equation2": "x * (x * x) = x * (y * x)", "answer": false}
+{"id": "hard3_0098", "index": 98, "difficulty": "hard", "eq1_id": 761, "eq2_id": 2037, "equation1": "x = y * (z * ((y * y) * x))", "equation2": "x = ((x * x) * x) * (y * x)", "answer": false}
+{"id": "hard2_0130", "index": 130, "difficulty": "hard", "eq1_id": 2323, "eq2_id": 3180, "equation1": "x = (y * (x * (z * w))) * y", "equation2": "x = (((y * z) * x) * y) * x", "answer": true}
+{"id": "hard3_0004", "index": 4, "difficulty": "hard", "eq1_id": 22, "eq2_id": 4347, "equation1": "x = y * (z * w)", "equation2": "x * (y * y) = y * (z * w)", "answer": true}
+{"id": "hard3_0101", "index": 101, "difficulty": "hard", "eq1_id": 796, "eq2_id": 2165, "equation1": "x = y * (z * ((w * y) * x))", "equation2": "x = ((y * z) * x) * (y * x)", "answer": false}
+{"id": "hard_0064", "index": 64, "difficulty": "hard", "eq1_id": 862, "eq2_id": 2466, "equation1": "x = x * ((y * z) * (z * z))", "equation2": "x = (x * ((y * y) * x)) * x", "answer": true}
+{"id": "hard1_0050", "index": 50, "difficulty": "hard", "eq1_id": 1274, "eq2_id": 2647, "equation1": "x = x * (((y * z) * w) * u)", "equation2": "x = ((x * x) * (x * y)) * y", "answer": true}
+{"id": "hard_0135", "index": 135, "difficulty": "hard", "eq1_id": 2089, "eq2_id": 900, "equation1": "x = ((y * x) * x) * (x * z)", "equation2": "x = y * ((x * z) * (z * w))", "answer": false}
+{"id": "hard1_0029", "index": 29, "difficulty": "hard", "eq1_id": 1738, "eq2_id": 3972, "equation1": "x = (y * y) * ((z * x) * x)", "equation2": "x * y = (y * (z * x)) * y", "answer": false}
+{"id": "hard1_0046", "index": 46, "difficulty": "hard", "eq1_id": 3550, "eq2_id": 3282, "equation1": "x * y = y * ((x * y) * z)", "equation2": "x * x = y * (y * (y * y))", "answer": true}
+{"id": "hard_0115", "index": 115, "difficulty": "hard", "eq1_id": 302, "eq2_id": 1217, "equation1": "x = ((y * z) * w) * x", "equation2": "x = y * ((z * (w * u)) * x)", "answer": true}
+{"id": "hard_0183", "index": 183, "difficulty": "hard", "eq1_id": 54, "eq2_id": 2695, "equation1": "x = x * (y * (x * z))", "equation2": "x = ((x * y) * (z * w)) * u", "answer": true}
+{"id": "hard3_0269", "index": 269, "difficulty": "hard", "eq1_id": 2562, "eq2_id": 2100, "equation1": "x = (y * ((y * z) * w)) * x", "equation2": "x = ((y * x) * y) * (y * x)", "answer": true}
+{"id": "hard2_0072", "index": 72, "difficulty": "hard", "eq1_id": 2908, "eq2_id": 1198, "equation1": "x = ((y * (x * x)) * z) * w", "equation2": "x = y * ((z * (w * x)) * y)", "answer": true}
+{"id": "hard3_0235", "index": 235, "difficulty": "hard", "eq1_id": 2126, "eq2_id": 1071, "equation1": "x = ((y * y) * x) * (x * z)", "equation2": "x = x * ((y * (z * w)) * u)", "answer": false}
+{"id": "hard3_0198", "index": 198, "difficulty": "hard", "eq1_id": 1826, "eq2_id": 1410, "equation1": "x = (y * z) * ((w * u) * x)", "equation2": "x = y * (((z * w) * z) * x)", "answer": true}
+{"id": "hard_0139", "index": 139, "difficulty": "hard", "eq1_id": 868, "eq2_id": 2243, "equation1": "x = x * ((y * z) * (w * u))", "equation2": "x = (x * (x * (y * x))) * x", "answer": true}
+{"id": "hard3_0123", "index": 123, "difficulty": "hard", "eq1_id": 1014, "eq2_id": 355, "equation1": "x = y * ((z * w) * (u * x))", "equation2": "x * y = z * (w * y)", "answer": false}
+{"id": "hard3_0208", "index": 208, "difficulty": "hard", "eq1_id": 1962, "eq2_id": 4175, "equation1": "x = (y * (z * x)) * (y * x)", "equation2": "x * y = ((y * z) * x) * y", "answer": true}
+{"id": "hard_0189", "index": 189, "difficulty": "hard", "eq1_id": 2994, "eq2_id": 2623, "equation1": "x = ((y * (z * y)) * y) * x", "equation2": "x = (y * ((z * w) * y)) * x", "answer": false}
+{"id": "hard1_0034", "index": 34, "difficulty": "hard", "eq1_id": 386, "eq2_id": 3639, "equation1": "x * y = (y * x) * z", "equation2": "x * y = z * ((w * y) * y)", "answer": true}
+{"id": "hard3_0147", "index": 147, "difficulty": "hard", "eq1_id": 1212, "eq2_id": 1041, "equation1": "x = y * ((z * (w * w)) * x)", "equation2": "x = x * ((y * (x * z)) * x)", "answer": true}
+{"id": "hard3_0254", "index": 254, "difficulty": "hard", "eq1_id": 2364, "eq2_id": 3694, "equation1": "x = (y * (z * (x * x))) * x", "equation2": "x * x = (y * z) * (x * x)", "answer": false}
+{"id": "hard2_0024", "index": 24, "difficulty": "hard", "eq1_id": 82, "eq2_id": 709, "equation1": "x = y * (z * (x * x))", "equation2": "x = y * (y * ((x * z) * x))", "answer": true}
+{"id": "hard_0037", "index": 37, "difficulty": "hard", "eq1_id": 1336, "eq2_id": 419, "equation1": "x = y * (((y * z) * y) * x)", "equation2": "x = x * (x * (y * (y * x)))", "answer": false}
+{"id": "hard3_0381", "index": 381, "difficulty": "hard", "eq1_id": 3941, "eq2_id": 3936, "equation1": "x * y = (x * (z * y)) * w", "equation2": "x * y = (x * (z * x)) * z", "answer": true}
+{"id": "hard2_0131", "index": 131, "difficulty": "hard", "eq1_id": 3010, "eq2_id": 1152, "equation1": "x = ((y * (z * z)) * x) * w", "equation2": "x = y * ((z * (x * y)) * z)", "answer": true}
+{"id": "hard2_0084", "index": 84, "difficulty": "hard", "eq1_id": 4545, "eq2_id": 4534, "equation1": "x * (y * z) = (z * y) * y", "equation2": "x * (y * z) = (y * z) * w", "answer": false}
+{"id": "hard2_0168", "index": 168, "difficulty": "hard", "eq1_id": 3366, "eq2_id": 4485, "equation1": "x * y = y * (z * (y * x))", "equation2": "x * (y * y) = (y * z) * x", "answer": true}
+{"id": "hard2_0164", "index": 164, "difficulty": "hard", "eq1_id": 953, "eq2_id": 2994, "equation1": "x = y * ((z * x) * (z * z))", "equation2": "x = ((y * (z * y)) * y) * x", "answer": true}
+{"id": "hard2_0080", "index": 80, "difficulty": "hard", "eq1_id": 2788, "eq2_id": 632, "equation1": "x = ((y * z) * (y * x)) * y", "equation2": "x = x * (y * ((x * y) * x))", "answer": true}
+{"id": "hard3_0022", "index": 22, "difficulty": "hard", "eq1_id": 103, "eq2_id": 3519, "equation1": "x = x * ((x * y) * z)", "equation2": "x * y = x * ((y * x) * y)", "answer": false}
+{"id": "hard3_0226", "index": 226, "difficulty": "hard", "eq1_id": 2084, "eq2_id": 1430, "equation1": "x = ((x * y) * z) * (w * z)", "equation2": "x = (x * x) * (x * (y * z))", "answer": false}
+{"id": "hard_0051", "index": 51, "difficulty": "hard", "eq1_id": 4150, "eq2_id": 4243, "equation1": "x * y = ((x * z) * w) * y", "equation2": "x * y = ((z * w) * x) * y", "answer": false}
+{"id": "hard3_0262", "index": 262, "difficulty": "hard", "eq1_id": 2492, "eq2_id": 4149, "equation1": "x = (x * ((y * z) * w)) * u", "equation2": "x * y = ((x * z) * w) * x", "answer": true}
+{"id": "hard3_0317", "index": 317, "difficulty": "hard", "eq1_id": 2927, "eq2_id": 4611, "equation1": "x = ((y * (x * z)) * z) * x", "equation2": "(x * x) * y = (y * z) * y", "answer": true}
+{"id": "hard3_0351", "index": 351, "difficulty": "hard", "eq1_id": 3321, "eq2_id": 3535, "equation1": "x * y = x * (y * (z * x))", "equation2": "x * y = x * ((z * y) * w)", "answer": false}
+{"id": "hard_0026", "index": 26, "difficulty": "hard", "eq1_id": 2890, "eq2_id": 3261, "equation1": "x = ((x * (y * z)) * z) * x", "equation2": "x * x = x * (y * (y * x))", "answer": false}
+{"id": "hard2_0042", "index": 42, "difficulty": "hard", "eq1_id": 4468, "eq2_id": 4560, "equation1": "x * (y * x) = (z * w) * u", "equation2": "x * (y * z) = (w * x) * w", "answer": false}
+{"id": "hard_0055", "index": 55, "difficulty": "hard", "eq1_id": 1400, "eq2_id": 1364, "equation1": "x = y * (((z * w) * x) * x)", "equation2": "x = y * (((z * x) * w) * w)", "answer": false}
+{"id": "hard_0056", "index": 56, "difficulty": "hard", "eq1_id": 1953, "eq2_id": 608, "equation1": "x = (y * (y * z)) * (w * x)", "equation2": "x = y * (z * (w * (u * x)))", "answer": true}
+{"id": "hard_0147", "index": 147, "difficulty": "hard", "eq1_id": 3277, "eq2_id": 3473, "equation1": "x * x = y * (x * (z * w))", "equation2": "x * x = y * ((x * x) * z)", "answer": false}
+{"id": "hard3_0067", "index": 67, "difficulty": "hard", "eq1_id": 453, "eq2_id": 615, "equation1": "x = x * (y * (z * (y * w)))", "equation2": "x = x * (x * ((x * x) * y))", "answer": true}
+{"id": "hard3_0124", "index": 124, "difficulty": "hard", "eq1_id": 1014, "eq2_id": 1577, "equation1": "x = y * ((z * w) * (u * x))", "equation2": "x = (y * z) * (y * (z * x))", "answer": true}
+{"id": "hard_0039", "index": 39, "difficulty": "hard", "eq1_id": 830, "eq2_id": 1229, "equation1": "x = x * ((x * y) * (z * z))", "equation2": "x = x * (((x * y) * x) * y)", "answer": false}
+{"id": "hard_0032", "index": 32, "difficulty": "hard", "eq1_id": 2089, "eq2_id": 404, "equation1": "x = ((y * x) * x) * (x * z)", "equation2": "x * y = (z * z) * z", "answer": false}
+{"id": "hard3_0096", "index": 96, "difficulty": "hard", "eq1_id": 752, "eq2_id": 203, "equation1": "x = y * (z * ((x * w) * x))", "equation2": "x = (x * (x * x)) * x", "answer": false}
+{"id": "hard_0001", "index": 1, "difficulty": "hard", "eq1_id": 706, "eq2_id": 4204, "equation1": "x = y * (y * ((x * y) * x))", "equation2": "x * y = ((z * x) * w) * y", "answer": false}
+{"id": "hard_0041", "index": 41, "difficulty": "hard", "eq1_id": 3118, "eq2_id": 3441, "equation1": "x = (((y * x) * y) * z) * x", "equation2": "x * y = z * (w * (z * y))", "answer": true}
+{"id": "hard3_0044", "index": 44, "difficulty": "hard", "eq1_id": 269, "eq2_id": 3949, "equation1": "x = ((x * y) * z) * w", "equation2": "x * y = (x * (z * w)) * w", "answer": false}
+{"id": "hard_0043", "index": 43, "difficulty": "hard", "eq1_id": 3277, "eq2_id": 3473, "equation1": "x * x = y * (x * (z * w))", "equation2": "x * x = y * ((x * x) * z)", "answer": false}
+{"id": "hard3_0033", "index": 33, "difficulty": "hard", "eq1_id": 172, "eq2_id": 4080, "equation1": "x = (y * x) * (z * x)", "equation2": "x * x = ((y * x) * x) * x", "answer": true}
+{"id": "hard3_0279", "index": 279, "difficulty": "hard", "eq1_id": 2668, "eq2_id": 3530, "equation1": "x = ((x * y) * (x * z)) * w", "equation2": "x * y = x * ((z * x) * z)", "answer": true}
+{"id": "hard2_0010", "index": 10, "difficulty": "hard", "eq1_id": 1648, "eq2_id": 2239, "equation1": "x = (x * y) * ((x * y) * y)", "equation2": "x = (x * (x * (x * x))) * y", "answer": false}
+{"id": "hard2_0106", "index": 106, "difficulty": "hard", "eq1_id": 3151, "eq2_id": 3049, "equation1": "x = (((y * y) * y) * x) * z", "equation2": "x = ((y * (z * w)) * u) * v", "answer": true}
+{"id": "hard_0012", "index": 12, "difficulty": "hard", "eq1_id": 4653, "eq2_id": 4270, "equation1": "(x * y) * x = (z * w) * u", "equation2": "x * (x * x) = x * (y * y)", "answer": false}
+{"id": "hard3_0136", "index": 136, "difficulty": "hard", "eq1_id": 1062, "eq2_id": 4271, "equation1": "x = x * ((y * (z * y)) * w)", "equation2": "x * (x * x) = x * (y * z)", "answer": true}
+{"id": "hard3_0155", "index": 155, "difficulty": "hard", "eq1_id": 1281, "eq2_id": 3409, "equation1": "x = y * (((x * x) * z) * x)", "equation2": "x * y = z * (y * (w * y))", "answer": true}
+{"id": "hard3_0310", "index": 310, "difficulty": "hard", "eq1_id": 2889, "eq2_id": 27, "equation1": "x = ((x * (y * z)) * y) * w", "equation2": "x = (x * y) * z", "answer": false}
+{"id": "hard3_0248", "index": 248, "difficulty": "hard", "eq1_id": 2257, "eq2_id": 4583, "equation1": "x = (x * (y * (x * y))) * y", "equation2": "(x * x) * x = (x * x) * y", "answer": false}
+{"id": "hard3_0379", "index": 379, "difficulty": "hard", "eq1_id": 3857, "eq2_id": 4316, "equation1": "x * y = (z * w) * (u * y)", "equation2": "x * (y * x) = x * (z * x)", "answer": true}
+{"id": "hard_0102", "index": 102, "difficulty": "hard", "eq1_id": 1274, "eq2_id": 2647, "equation1": "x = x * (((y * z) * w) * u)", "equation2": "x = ((x * x) * (x * y)) * y", "answer": true}
+{"id": "hard3_0376", "index": 376, "difficulty": "hard", "eq1_id": 3791, "eq2_id": 4283, "equation1": "x * y = (z * x) * (y * z)", "equation2": "x * (x * y) = x * (y * x)", "answer": true}
+{"id": "hard2_0104", "index": 104, "difficulty": "hard", "eq1_id": 2531, "eq2_id": 3968, "equation1": "x = (y * ((y * x) * x)) * y", "equation2": "x * y = (y * (y * z)) * y", "answer": false}
+{"id": "hard2_0188", "index": 188, "difficulty": "hard", "eq1_id": 4686, "eq2_id": 4625, "equation1": "(x * y) * z = (z * w) * x", "equation2": "(x * x) * y = (z * w) * y", "answer": false}
+{"id": "hard_0132", "index": 132, "difficulty": "hard", "eq1_id": 3583, "eq2_id": 4406, "equation1": "x * y = z * ((x * x) * y)", "equation2": "x * (x * y) = (y * x) * y", "answer": false}
+{"id": "hard_0006", "index": 6, "difficulty": "hard", "eq1_id": 363, "eq2_id": 373, "equation1": "x * x = (x * y) * z", "equation2": "x * x = (y * z) * w", "answer": false}
+{"id": "hard3_0305", "index": 305, "difficulty": "hard", "eq1_id": 2864, "eq2_id": 624, "equation1": "x = ((x * (y * x)) * x) * z", "equation2": "x = x * (x * ((y * y) * z))", "answer": false}
+{"id": "hard3_0149", "index": 149, "difficulty": "hard", "eq1_id": 1232, "eq2_id": 3740, "equation1": "x = x * (((x * y) * y) * y)", "equation2": "x * y = (x * z) * (z * y)", "answer": false}
+{"id": "hard3_0034", "index": 34, "difficulty": "hard", "eq1_id": 176, "eq2_id": 1096, "equation1": "x = (y * y) * (x * x)", "equation2": "x = y * ((x * (z * y)) * x)", "answer": true}
+{"id": "hard3_0183", "index": 183, "difficulty": "hard", "eq1_id": 1642, "eq2_id": 1432, "equation1": "x = (x * x) * ((y * z) * z)", "equation2": "x = (x * x) * (y * (x * y))", "answer": true}
+{"id": "hard3_0328", "index": 328, "difficulty": "hard", "eq1_id": 3069, "eq2_id": 153, "equation1": "x = (((x * y) * x) * y) * y", "equation2": "x = (x * x) * (y * x)", "answer": false}
+{"id": "hard1_0009", "index": 9, "difficulty": "hard", "eq1_id": 2656, "eq2_id": 2863, "equation1": "x = ((x * x) * (y * z)) * y", "equation2": "x = ((x * (y * x)) * x) * y", "answer": false}
+{"id": "hard3_0167", "index": 167, "difficulty": "hard", "eq1_id": 1487, "eq2_id": 3389, "equation1": "x = (y * x) * (x * (z * w))", "equation2": "x * y = z * (x * (z * z))", "answer": false}
+{"id": "hard2_0161", "index": 161, "difficulty": "hard", "eq1_id": 4653, "eq2_id": 4269, "equation1": "(x * y) * x = (z * w) * u", "equation2": "x * (x * x) = x * (y * x)", "answer": false}
+{"id": "hard_0007", "index": 7, "difficulty": "hard", "eq1_id": 2343, "eq2_id": 3446, "equation1": "x = (y * (y * (y * z))) * x", "equation2": "x * y = z * (w * (w * y))", "answer": true}
+{"id": "hard2_0200", "index": 200, "difficulty": "hard", "eq1_id": 3365, "eq2_id": 3987, "equation1": "x * y = y * (z * (x * w))", "equation2": "x * y = (y * (z * w)) * u", "answer": true}
+{"id": "hard_0144", "index": 144, "difficulty": "hard", "eq1_id": 1070, "eq2_id": 3950, "equation1": "x = x * ((y * (z * w)) * w)", "equation2": "x * y = (x * (z * w)) * u", "answer": true}
+{"id": "hard3_0057", "index": 57, "difficulty": "hard", "eq1_id": 372, "eq2_id": 315, "equation1": "x * x = (y * z) * z", "equation2": "x * x = y * (y * x)", "answer": false}
+{"id": "hard2_0181", "index": 181, "difficulty": "hard", "eq1_id": 646, "eq2_id": 2858, "equation1": "x = x * (y * ((y * z) * y))", "equation2": "x = ((x * (x * y)) * z) * x", "answer": false}
+{"id": "hard3_0356", "index": 356, "difficulty": "hard", "eq1_id": 3380, "eq2_id": 4171, "equation1": "x * y = z * (x * (x * y))", "equation2": "x * y = ((y * y) * z) * y", "answer": false}
+{"id": "hard2_0061", "index": 61, "difficulty": "hard", "eq1_id": 1283, "eq2_id": 722, "equation1": "x = y * (((x * x) * z) * z)", "equation2": "x = y * (y * ((y * z) * w))", "answer": true}
+{"id": "hard3_0364", "index": 364, "difficulty": "hard", "eq1_id": 3514, "eq2_id": 4318, "equation1": "x * y = x * ((x * z) * x)", "equation2": "x * (y * x) = x * (z * z)", "answer": true}
+{"id": "hard3_0280", "index": 280, "difficulty": "hard", "eq1_id": 2675, "eq2_id": 3312, "equation1": "x = ((x * y) * (y * z)) * x", "equation2": "x * y = x * (x * (z * y))", "answer": false}
+{"id": "hard3_0134", "index": 134, "difficulty": "hard", "eq1_id": 1057, "eq2_id": 329, "equation1": "x = x * ((y * (z * x)) * z)", "equation2": "x * y = x * (z * y)", "answer": true}
+{"id": "hard3_0396", "index": 396, "difficulty": "hard", "eq1_id": 4558, "eq2_id": 4519, "equation1": "x * (y * z) = (w * x) * y", "equation2": "x * (y * z) = (x * w) * y", "answer": true}
+{"id": "hard_0021", "index": 21, "difficulty": "hard", "eq1_id": 907, "eq2_id": 221, "equation1": "x = y * ((y * x) * (x * y))", "equation2": "x = (y * (x * y)) * x", "answer": false}
+{"id": "hard2_0171", "index": 171, "difficulty": "hard", "eq1_id": 1076, "eq2_id": 3945, "equation1": "x = y * ((x * (x * y)) * y)", "equation2": "x * y = (x * (z * z)) * w", "answer": false}
+{"id": "hard3_0264", "index": 264, "difficulty": "hard", "eq1_id": 2513, "eq2_id": 4263, "equation1": "x = (y * ((x * z) * x)) * x", "equation2": "x * y = ((z * w) * u) * y", "answer": false}
+{"id": "hard2_0134", "index": 134, "difficulty": "hard", "eq1_id": 1924, "eq2_id": 4221, "equation1": "x = (y * (y * x)) * (y * x)", "equation2": "x * y = ((z * y) * w) * y", "answer": false}
+{"id": "hard3_0048", "index": 48, "difficulty": "hard", "eq1_id": 298, "eq2_id": 4564, "equation1": "x = ((y * z) * z) * x", "equation2": "x * (y * z) = (w * y) * z", "answer": true}
+{"id": "hard1_0032", "index": 32, "difficulty": "hard", "eq1_id": 2089, "eq2_id": 404, "equation1": "x = ((y * x) * x) * (x * z)", "equation2": "x * y = (z * z) * z", "answer": false}
+{"id": "hard3_0241", "index": 241, "difficulty": "hard", "eq1_id": 2164, "eq2_id": 1634, "equation1": "x = ((y * z) * x) * (x * w)", "equation2": "x = (x * x) * ((y * x) * x)", "answer": false}
+{"id": "hard_0077", "index": 77, "difficulty": "hard", "eq1_id": 3008, "eq2_id": 1131, "equation1": "x = ((y * (z * z)) * x) * y", "equation2": "x = y * ((y * (z * x)) * z)", "answer": false}
+{"id": "hard2_0020", "index": 20, "difficulty": "hard", "eq1_id": 4373, "eq2_id": 4655, "equation1": "x * (y * z) = z * (w * u)", "equation2": "(x * y) * y = (x * z) * y", "answer": false}
+{"id": "hard3_0050", "index": 50, "difficulty": "hard", "eq1_id": 315, "eq2_id": 4196, "equation1": "x * x = y * (y * x)", "equation2": "x * y = ((z * x) * y) * y", "answer": false}
+{"id": "hard3_0393", "index": 393, "difficulty": "hard", "eq1_id": 4414, "eq2_id": 4623, "equation1": "x * (x * y) = (y * z) * w", "equation2": "(x * x) * y = (z * z) * w", "answer": true}
+{"id": "hard1_0051", "index": 51, "difficulty": "hard", "eq1_id": 4150, "eq2_id": 4243, "equation1": "x * y = ((x * z) * w) * y", "equation2": "x * y = ((z * w) * x) * y", "answer": false}
+{"id": "hard3_0026", "index": 26, "difficulty": "hard", "eq1_id": 127, "eq2_id": 2148, "equation1": "x = y * ((y * y) * x)", "equation2": "x = ((y * y) * z) * (y * x)", "answer": false}
+{"id": "hard3_0341", "index": 341, "difficulty": "hard", "eq1_id": 3247, "eq2_id": 2389, "equation1": "x = (((y * z) * w) * u) * x", "equation2": "x = (y * (z * (y * z))) * x", "answer": true}
+{"id": "hard3_0184", "index": 184, "difficulty": "hard", "eq1_id": 1661, "eq2_id": 3078, "equation1": "x = (x * y) * ((y * z) * y)", "equation2": "x = (((x * y) * y) * y) * x", "answer": false}
+{"id": "hard_0094", "index": 94, "difficulty": "hard", "eq1_id": 168, "eq2_id": 431, "equation1": "x = (y * x) * (x * z)", "equation2": "x = x * (y * (x * (y * z)))", "answer": false}
+{"id": "hard_0177", "index": 177, "difficulty": "hard", "eq1_id": 907, "eq2_id": 221, "equation1": "x = y * ((y * x) * (x * y))", "equation2": "x = (y * (x * y)) * x", "answer": false}
+{"id": "hard3_0234", "index": 234, "difficulty": "hard", "eq1_id": 2126, "eq2_id": 124, "equation1": "x = ((y * y) * x) * (x * z)", "equation2": "x = y * ((y * x) * x)", "answer": false}
+{"id": "hard1_0042", "index": 42, "difficulty": "hard", "eq1_id": 168, "eq2_id": 431, "equation1": "x = (y * x) * (x * z)", "equation2": "x = x * (y * (x * (y * z)))", "answer": false}
+{"id": "hard3_0259", "index": 259, "difficulty": "hard", "eq1_id": 2464, "eq2_id": 2273, "equation1": "x = (x * ((y * x) * z)) * z", "equation2": "x = (x * (y * (z * x))) * x", "answer": true}
+{"id": "hard3_0166", "index": 166, "difficulty": "hard", "eq1_id": 1487, "eq2_id": 287, "equation1": "x = (y * x) * (x * (z * w))", "equation2": "x = ((y * y) * z) * y", "answer": false}
+{"id": "hard_0151", "index": 151, "difficulty": "hard", "eq1_id": 1486, "eq2_id": 913, "equation1": "x = (y * x) * (x * (z * z))", "equation2": "x = y * ((y * x) * (z * y))", "answer": false}
+{"id": "hard3_0059", "index": 59, "difficulty": "hard", "eq1_id": 373, "eq2_id": 4416, "equation1": "x * x = (y * z) * w", "equation2": "x * (x * y) = (z * x) * y", "answer": false}
+{"id": "hard3_0321", "index": 321, "difficulty": "hard", "eq1_id": 2985, "eq2_id": 1374, "equation1": "x = ((y * (z * x)) * w) * x", "equation2": "x = y * (((z * y) * z) * x)", "answer": true}
+{"id": "hard3_0338", "index": 338, "difficulty": "hard", "eq1_id": 3171, "eq2_id": 4480, "equation1": "x = (((y * y) * z) * w) * x", "equation2": "x * (y * y) = (y * x) * y", "answer": true}
+{"id": "hard1_0030", "index": 30, "difficulty": "hard", "eq1_id": 2301, "eq2_id": 4303, "equation1": "x = (y * (x * (y * x))) * y", "equation2": "x * (x * y) = z * (y * x)", "answer": false}
+{"id": "hard3_0331", "index": 331, "difficulty": "hard", "eq1_id": 3092, "eq2_id": 3081, "equation1": "x = (((x * y) * z) * y) * w", "equation2": "x = (((x * y) * y) * z) * x", "answer": true}
+{"id": "hard3_0133", "index": 133, "difficulty": "hard", "eq1_id": 1054, "eq2_id": 2264, "equation1": "x = x * ((y * (y * z)) * w)", "equation2": "x = (x * (y * (y * x))) * y", "answer": true}
+{"id": "hard3_0107", "index": 107, "difficulty": "hard", "eq1_id": 859, "eq2_id": 2878, "equation1": "x = x * ((y * z) * (y * w))", "equation2": "x = ((x * (y * y)) * z) * x", "answer": true}
+{"id": "hard_0120", "index": 120, "difficulty": "hard", "eq1_id": 3478, "eq2_id": 4316, "equation1": "x * x = y * ((x * z) * y)", "equation2": "x * (y * x) = x * (z * x)", "answer": false}
+{"id": "hard3_0009", "index": 9, "difficulty": "hard", "eq1_id": 48, "eq2_id": 2255, "equation1": "x = x * (x * (x * y))", "equation2": "x = (x * (y * (x * x))) * z", "answer": false}
+{"id": "hard_0080", "index": 80, "difficulty": "hard", "eq1_id": 3583, "eq2_id": 4406, "equation1": "x * y = z * ((x * x) * y)", "equation2": "x * (x * y) = (y * x) * y", "answer": false}
+{"id": "hard3_0068", "index": 68, "difficulty": "hard", "eq1_id": 456, "eq2_id": 1051, "equation1": "x = x * (y * (z * (z * z)))", "equation2": "x = x * ((y * (y * z)) * x)", "answer": true}
+{"id": "hard3_0193", "index": 193, "difficulty": "hard", "eq1_id": 1699, "eq2_id": 1075, "equation1": "x = (y * x) * ((y * z) * z)", "equation2": "x = y * ((x * (x * y)) * x)", "answer": true}
+{"id": "hard1_0011", "index": 11, "difficulty": "hard", "eq1_id": 1880, "eq2_id": 2031, "equation1": "x = (x * (y * z)) * (w * y)", "equation2": "x = (y * (z * w)) * (u * z)", "answer": false}
+{"id": "hard1_0018", "index": 18, "difficulty": "hard", "eq1_id": 2105, "eq2_id": 1229, "equation1": "x = ((y * x) * y) * (z * z)", "equation2": "x = x * (((x * y) * x) * y)", "answer": true}
+{"id": "hard3_0175", "index": 175, "difficulty": "hard", "eq1_id": 1560, "eq2_id": 4121, "equation1": "x = (y * z) * (x * (z * x))", "equation2": "x * y = ((x * x) * y) * y", "answer": false}
+{"id": "hard3_0255", "index": 255, "difficulty": "hard", "eq1_id": 2393, "eq2_id": 4272, "equation1": "x = (y * (z * (y * w))) * x", "equation2": "x * (x * x) = y * (x * x)", "answer": true}
+{"id": "hard1_0014", "index": 14, "difficulty": "hard", "eq1_id": 1480, "eq2_id": 572, "equation1": "x = (y * x) * (x * (x * z))", "equation2": "x = y * (z * (z * (x * y)))", "answer": false}
+{"id": "hard3_0106", "index": 106, "difficulty": "hard", "eq1_id": 853, "eq2_id": 160, "equation1": "x = x * ((y * z) * (x * y))", "equation2": "x = (x * y) * (y * y)", "answer": true}
+{"id": "hard3_0176", "index": 176, "difficulty": "hard", "eq1_id": 1571, "eq2_id": 2541, "equation1": "x = (y * z) * (y * (x * z))", "equation2": "x = (y * ((y * y) * x)) * y", "answer": true}
+{"id": "hard3_0097", "index": 97, "difficulty": "hard", "eq1_id": 752, "eq2_id": 2554, "equation1": "x = y * (z * ((x * w) * x))", "equation2": "x = (y * ((y * z) * y)) * x", "answer": false}
+{"id": "hard2_0173", "index": 173, "difficulty": "hard", "eq1_id": 1076, "eq2_id": 3364, "equation1": "x = y * ((x * (x * y)) * y)", "equation2": "x * y = y * (z * (x * z))", "answer": false}
+{"id": "hard1_0065", "index": 65, "difficulty": "hard", "eq1_id": 59, "eq2_id": 2240, "equation1": "x = x * (y * (z * y))", "equation2": "x = (x * (x * (x * y))) * x", "answer": true}
+{"id": "hard3_0357", "index": 357, "difficulty": "hard", "eq1_id": 3417, "eq2_id": 3737, "equation1": "x * y = z * (z * (y * x))", "equation2": "x * y = (x * z) * (y * z)", "answer": false}
+{"id": "hard_0129", "index": 129, "difficulty": "hard", "eq1_id": 3008, "eq2_id": 1131, "equation1": "x = ((y * (z * z)) * x) * y", "equation2": "x = y * ((y * (z * x)) * z)", "answer": false}
+{"id": "hard3_0135", "index": 135, "difficulty": "hard", "eq1_id": 1057, "eq2_id": 1454, "equation1": "x = x * ((y * (z * x)) * z)", "equation2": "x = (x * y) * (y * (y * x))", "answer": true}
+{"id": "hard2_0125", "index": 125, "difficulty": "hard", "eq1_id": 2890, "eq2_id": 2652, "equation1": "x = ((x * (y * z)) * z) * x", "equation2": "x = ((x * x) * (y * y)) * x", "answer": false}
+{"id": "hard3_0344", "index": 344, "difficulty": "hard", "eq1_id": 3273, "eq2_id": 4312, "equation1": "x * x = y * (x * (y * z))", "equation2": "x * (x * y) = z * (w * w)", "answer": false}
+{"id": "hard3_0118", "index": 118, "difficulty": "hard", "eq1_id": 947, "eq2_id": 3126, "equation1": "x = y * ((z * x) * (y * x))", "equation2": "x = (((y * x) * z) * y) * x", "answer": false}
+{"id": "hard_0025", "index": 25, "difficulty": "hard", "eq1_id": 3008, "eq2_id": 1131, "equation1": "x = ((y * (z * z)) * x) * y", "equation2": "x = y * ((y * (z * x)) * z)", "answer": false}
+{"id": "hard3_0143", "index": 143, "difficulty": "hard", "eq1_id": 1096, "eq2_id": 476, "equation1": "x = y * ((x * (z * y)) * x)", "equation2": "x = y * (x * (y * (y * x)))", "answer": false}
+{"id": "hard_0112", "index": 112, "difficulty": "hard", "eq1_id": 3184, "eq2_id": 1288, "equation1": "x = (((y * z) * x) * z) * x", "equation2": "x = y * (((x * y) * y) * x)", "answer": true}
+{"id": "hard3_0186", "index": 186, "difficulty": "hard", "eq1_id": 1663, "eq2_id": 214, "equation1": "x = (x * y) * ((y * z) * w)", "equation2": "x = (x * (y * z)) * x", "answer": false}
+{"id": "hard3_0315", "index": 315, "difficulty": "hard", "eq1_id": 2927, "eq2_id": 765, "equation1": "x = ((y * (x * z)) * z) * x", "equation2": "x = y * (z * ((y * z) * x))", "answer": true}
+{"id": "hard_0128", "index": 128, "difficulty": "hard", "eq1_id": 706, "eq2_id": 860, "equation1": "x = y * (y * ((x * y) * x))", "equation2": "x = x * ((y * z) * (z * x))", "answer": false}
+{"id": "hard2_0050", "index": 50, "difficulty": "hard", "eq1_id": 136, "eq2_id": 3019, "equation1": "x = y * ((z * x) * z)", "equation2": "x = ((y * (z * z)) * w) * x", "answer": true}
+{"id": "hard1_0035", "index": 35, "difficulty": "hard", "eq1_id": 868, "eq2_id": 2243, "equation1": "x = x * ((y * z) * (w * u))", "equation2": "x = (x * (x * (y * x))) * x", "answer": true}
+{"id": "hard3_0038", "index": 38, "difficulty": "hard", "eq1_id": 207, "eq2_id": 3256, "equation1": "x = (x * (x * y)) * z", "equation2": "x * x = x * (x * (y * y))", "answer": true}
+{"id": "hard3_0043", "index": 43, "difficulty": "hard", "eq1_id": 259, "eq2_id": 2684, "equation1": "x = ((x * x) * y) * z", "equation2": "x = ((x * y) * (z * y)) * y", "answer": true}
+{"id": "hard3_0162", "index": 162, "difficulty": "hard", "eq1_id": 1462, "eq2_id": 4135, "equation1": "x = (x * y) * (z * (x * y))", "equation2": "x * y = ((x * y) * z) * z", "answer": true}
+{"id": "hard3_0157", "index": 157, "difficulty": "hard", "eq1_id": 1328, "eq2_id": 1078, "equation1": "x = y * (((y * y) * z) * x)", "equation2": "x = y * ((x * (x * z)) * x)", "answer": true}
+{"id": "hard3_0225", "index": 225, "difficulty": "hard", "eq1_id": 2083, "eq2_id": 2243, "equation1": "x = ((x * y) * z) * (w * y)", "equation2": "x = (x * (x * (y * x))) * x", "answer": false}
+{"id": "hard3_0223", "index": 223, "difficulty": "hard", "eq1_id": 2083, "eq2_id": 1647, "equation1": "x = ((x * y) * z) * (w * y)", "equation2": "x = (x * y) * ((x * y) * x)", "answer": false}
+{"id": "hard3_0061", "index": 61, "difficulty": "hard", "eq1_id": 404, "eq2_id": 3339, "equation1": "x * y = (z * z) * z", "equation2": "x * y = x * (z * (w * z))", "answer": true}
+{"id": "hard_0153", "index": 153, "difficulty": "hard", "eq1_id": 4541, "eq2_id": 4578, "equation1": "x * (y * z) = (z * x) * y", "equation2": "x * (y * z) = (w * u) * y", "answer": false}
+{"id": "hard_0164", "index": 164, "difficulty": "hard", "eq1_id": 3184, "eq2_id": 1288, "equation1": "x = (((y * z) * x) * z) * x", "equation2": "x = y * (((x * y) * y) * x)", "answer": true}
+{"id": "hard3_0130", "index": 130, "difficulty": "hard", "eq1_id": 1037, "eq2_id": 3533, "equation1": "x = x * ((y * (x * x)) * z)", "equation2": "x * y = x * ((z * y) * y)", "answer": false}
+{"id": "hard_0156", "index": 156, "difficulty": "hard", "eq1_id": 169, "eq2_id": 2056, "equation1": "x = (y * x) * (y * x)", "equation2": "x = ((x * y) * x) * (z * x)", "answer": true}
+{"id": "hard3_0358", "index": 358, "difficulty": "hard", "eq1_id": 3476, "eq2_id": 4470, "equation1": "x * x = y * ((x * y) * z)", "equation2": "x * (y * y) = (x * x) * y", "answer": false}
+{"id": "hard2_0159", "index": 159, "difficulty": "hard", "eq1_id": 2500, "eq2_id": 3127, "equation1": "x = (y * ((x * x) * z)) * y", "equation2": "x = (((y * x) * z) * y) * y", "answer": true}
+{"id": "hard1_0043", "index": 43, "difficulty": "hard", "eq1_id": 3277, "eq2_id": 3473, "equation1": "x * x = y * (x * (z * w))", "equation2": "x * x = y * ((x * x) * z)", "answer": false}
+{"id": "hard2_0117", "index": 117, "difficulty": "hard", "eq1_id": 3354, "eq2_id": 4064, "equation1": "x * y = y * (y * (x * z))", "equation2": "x * y = (z * (w * u)) * v", "answer": true}
+{"id": "hard_0121", "index": 121, "difficulty": "hard", "eq1_id": 286, "eq2_id": 532, "equation1": "x = ((y * y) * z) * x", "equation2": "x = y * (y * (z * (w * x)))", "answer": true}
+{"id": "hard2_0105", "index": 105, "difficulty": "hard", "eq1_id": 1119, "eq2_id": 4291, "equation1": "x = y * ((y * (y * x)) * x)", "equation2": "x * (x * y) = y * (x * y)", "answer": false}
+{"id": "hard3_0031", "index": 31, "difficulty": "hard", "eq1_id": 156, "eq2_id": 3334, "equation1": "x = (x * y) * (x * x)", "equation2": "x * y = x * (z * (z * y))", "answer": false}
+{"id": "hard_0171", "index": 171, "difficulty": "hard", "eq1_id": 1927, "eq2_id": 3409, "equation1": "x = (y * (y * x)) * (z * x)", "equation2": "x * y = z * (y * (w * y))", "answer": true}
+{"id": "hard3_0307", "index": 307, "difficulty": "hard", "eq1_id": 2874, "eq2_id": 2857, "equation1": "x = ((x * (y * y)) * x) * z", "equation2": "x = ((x * (x * y)) * y) * z", "answer": true}
+{"id": "hard3_0363", "index": 363, "difficulty": "hard", "eq1_id": 3502, "eq2_id": 4109, "equation1": "x * x = y * ((z * z) * w)", "equation2": "x * x = ((y * z) * z) * y", "answer": false}
+{"id": "hard2_0132", "index": 132, "difficulty": "hard", "eq1_id": 1149, "eq2_id": 3595, "equation1": "x = y * ((z * (x * x)) * w)", "equation2": "x * y = z * ((x * w) * y)", "answer": true}
+{"id": "hard_0063", "index": 63, "difficulty": "hard", "eq1_id": 302, "eq2_id": 1217, "equation1": "x = ((y * z) * w) * x", "equation2": "x = y * ((z * (w * u)) * x)", "answer": true}
+{"id": "hard3_0399", "index": 399, "difficulty": "hard", "eq1_id": 4577, "eq2_id": 4625, "equation1": "x * (y * z) = (w * u) * x", "equation2": "(x * x) * y = (z * w) * y", "answer": true}
+{"id": "hard2_0133", "index": 133, "difficulty": "hard", "eq1_id": 898, "eq2_id": 949, "equation1": "x = y * ((x * z) * (z * y))", "equation2": "x = y * ((z * x) * (y * z))", "answer": false}

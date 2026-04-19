@@ -323,6 +323,46 @@ def _cmd_leaderboard(args) -> int:
     )
 
 
+def _cmd_mix(args) -> int:
+    import random
+
+    console = Console()
+    records: list[dict] = []
+    seen_ids: set[str] = set()
+    per_source_kept: dict[str, int] = {}
+    for src in args.sources:
+        kept = 0
+        for line in src.open(encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            rid = rec.get("id")
+            if rid and rid in seen_ids:
+                continue
+            if rid:
+                seen_ids.add(rid)
+            records.append(rec)
+            kept += 1
+        per_source_kept[str(src)] = kept
+
+    rng = random.Random(args.seed)
+    rng.shuffle(records)
+
+    if args.limit:
+        records = records[:args.limit]
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("w", encoding="utf-8") as f:
+        for rec in records:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    console.print(f"[bold]mix:[/] wrote {len(records)} problems to [cyan]{args.out}[/] (seed={args.seed})")
+    for src, kept in per_source_kept.items():
+        console.print(f"  [dim]{src}: +{kept} new unique[/]")
+    return 0
+
+
 def _cmd_cleanup(args) -> int:
     import fnmatch
     import time
@@ -484,10 +524,22 @@ def _parser() -> argparse.ArgumentParser:
                     help="Actually delete (default is dry-run)")
     cu.set_defaults(func=_cmd_cleanup, dry_run=True)
 
+    mx = sub.add_parser("mix",
+        help="Concat + dedup-by-id + deterministic-shuffle + trim problem JSONLs into a new mix file")
+    mx.add_argument("--sources", nargs="+", type=Path, required=True,
+                    help="Input problem JSONLs to merge (e.g. data/hard1.jsonl data/hard2.jsonl data/hard3.jsonl)")
+    mx.add_argument("--out", type=Path, required=True,
+                    help="Output JSONL path (e.g. data/mix_hard_200.jsonl)")
+    mx.add_argument("--seed", type=int, default=42,
+                    help="Shuffle seed (keep fixed across candidates for comparable scores). Default 42.")
+    mx.add_argument("--limit", type=int, default=None,
+                    help="Keep only the first N problems after shuffling. Default: keep all.")
+    mx.set_defaults(func=_cmd_mix)
+
     return p
 
 
-_KNOWN_CMDS = {"run", "inspect", "score", "compare", "leaderboard", "cleanup", "-h", "--help"}
+_KNOWN_CMDS = {"run", "inspect", "score", "compare", "leaderboard", "cleanup", "mix", "-h", "--help"}
 
 
 def main(argv: list[str] | None = None) -> int:

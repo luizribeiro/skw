@@ -143,6 +143,19 @@ uv run math-distill compare runs/hard3_iter6.jsonl runs/hard3_v8.jsonl --detail 
 
 `--detail` lists the gained / lost problem ids with their equations and the per-prompt verdict reasons.
 
+### `math-distill mix`
+
+Build a deterministically-shuffled subset of one or more problem JSONLs for faster iteration. Deduplicates by `id`, shuffles with a fixed seed, trims to `--limit`.
+
+```bash
+uv run math-distill mix \
+  --sources data/hard1.jsonl data/hard2.jsonl data/hard3.jsonl data/hard.jsonl \
+  --seed 42 --limit 200 \
+  --out data/mix_hard_200.jsonl
+```
+
+Keep the seed stable when comparing candidates — the whole point is that every prompt sees the same shuffled sample.
+
 ### `math-distill leaderboard`
 
 Scan `runs/` and emit ranked tables grouped by problem set. Detects when a saved run's prompt SHA no longer matches the current `prompts/<name>.txt` content (highlighted in red) so stale entries are obvious. Recurses into `prompts/` subdirectories, so nested layouts like `prompts/gen2/a_v1.txt` resolve correctly.

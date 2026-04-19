@@ -33,13 +33,39 @@ uv run math-distill leaderboard --problems 'hard3*'
 
 Do **NOT** trust the 20-problem `problems_hard3_20.jsonl` smoke set for accuracy — it's misleading (round-1 winner scored 80% on it but only 56% on the real 400-problem hard3 split). Use the 20-problem set only to sanity-check that an output format change still parses.
 
-## Score parity caveat
+## Score parity caveat (IMPORTANT — cross-provider gap is real)
 
-`configs/hard3.toml` routes through Cerebras for speed. The competition leaderboard uses pinned providers per `upstream-judge/evaluation_models.json` (DeepInfra/bf16 etc.). For final score-parity validation use:
+`configs/hard3.toml` routes through Cerebras for speed. The competition leaderboard uses pinned providers per `upstream-judge/evaluation_models.json` (DeepInfra/bf16 etc.). **These providers disagree significantly on the same prompt**: best.txt scores 70.0% on Cerebras but only 65.5% on DeepInfra (−4.5pp), and the bias profile inverts (Cerebras TRUE-skewed, DeepInfra more balanced).
+
+Implication: **Cerebras wins may not transfer to the leaderboard**. Current best.txt has only ~0pp gain over the pre-gen1 prompt (65.5% vs 65.8%) when measured on DeepInfra. Iterate on DeepInfra when it matters.
+
+For final score-parity validation use:
 
 ```bash
 uv run math-distill run -c configs/hard3_or.toml -p prompts/best.txt
 ```
+
+### Subset mixes for faster DeepInfra iteration
+
+DeepInfra is ~20× slower than Cerebras (~6 hours for a full 400-problem run). For iteration, use a shuffled subset from `math-distill mix`:
+
+```bash
+# build once (committed to the repo at these paths):
+uv run math-distill mix \
+  --sources data/hard1.jsonl data/hard2.jsonl data/hard3.jsonl data/hard.jsonl \
+  --seed 42 --limit 200 --out data/mix_hard_200.jsonl
+```
+
+Standard eval sets:
+
+| File | Size | Purpose |
+|---|---|---|
+| `data/mix_hard_100.jsonl` | 100 problems, hard-only | Fastest DeepInfra iter target (~1.5 hr) |
+| `data/mix_hard_200.jsonl` | 200 problems, hard-only | Balanced iter target (~3 hr) |
+| `data/mix_all_200.jsonl` | 200 problems incl. normal.jsonl | Distribution-robust measurement |
+| `data/hard3.jsonl` | 400 problems | Final verification / legacy comparability |
+
+Seed 42 is the canonical iteration seed; only change it if you want a distinct held-out "dev" split.
 
 ## What the model is and isn't good at
 
