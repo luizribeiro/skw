@@ -248,6 +248,18 @@ def _cmd_run(args) -> int:
         return asyncio.run(_cmd_run_pretty(cfg, console, args, save_path))
     except KeyboardInterrupt:
         console.print("[red]interrupted[/]")
+        if save_path and save_path.exists():
+            try:
+                prompt_text = cfg.prompt.template.read_text(encoding="utf-8")
+                n_completed = sum(1 for line in save_path.open() if line.strip())
+                _write_meta(save_path, {
+                    "aborted_reason": "interrupted by user (KeyboardInterrupt)",
+                    "n_completed": n_completed,
+                    "n_total": len(load_problems(cfg.problems.path, cfg.problems.limit)),
+                    "prompt_sha": _prompt_sha(prompt_text),
+                })
+            except Exception:
+                pass
         return 130
 
 

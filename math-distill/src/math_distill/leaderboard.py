@@ -241,7 +241,7 @@ def _render_table(
             elif time.time() - s.mtime < RUNNING_MTIME_WINDOW_SECS:
                 status = "[bold green]running[/]"
             else:
-                status = "partial (pre-meta)"
+                status = "[dim]—[/]"
             row.append(status)
         row.append(s.path.name)
         table.add_row(*row)
