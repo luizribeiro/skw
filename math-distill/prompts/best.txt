@@ -97,6 +97,27 @@ COUNTEREXAMPLE:
     (x*z)*w = (0*0)*0 = 1*0 = f(1) = 0.    1 ≠ 0.  ✗
 
 -----------------------------------------------------------------
+EXAMPLE F  (FALSE — E1 is `x = T(x,y)` with y only inside a subterm;
+            NEVER conclude that subterm is y-independent. Try a*b:=f(b), f³=id.)
+  E1:  x = x * (y * (x * x))       E2:  x * x = (x * y) * (x * x)
+REASONING: y occurs only inside the subterm y*(x*x). Do NOT extract
+  "y*(x*x) is y-independent" — that's F3. Under a*b:=f(b) with f³=id,
+  E1 reduces to f³(x)=x ✓; E2 demands f(x)=f²(x), which breaks.
+VERDICT: FALSE
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1,2}. f(0)=1, f(1)=2, f(2)=0. a*b := f(b).
+     *  | 0 1 2
+     ---+------
+     0  | 1 2 0
+     1  | 1 2 0
+     2  | 1 2 0
+  E1 check: a*(b*(a*a)) = f(b*(a*a)) = f(f(a*a)) = f(f(f(a))) = a.  ✓
+  E2 at x=0, y=0:
+    x*x         = 0*0 = f(0) = 1.
+    (x*y)*(x*x) = (0*0)*(0*0) = 1*1 = f(1) = 2.    1 ≠ 2.  ✗
+
+-----------------------------------------------------------------
 EXAMPLE E  (FALSE, 3-element cycle)
   E1:  x = ((x * y) * z) * w       E2:  x * y = (x * (z * w)) * w
 VERDICT: FALSE
@@ -148,7 +169,7 @@ S6. Final guess (only after S1–S5 give no clear answer). Use shape
       • E1 = `x*y = T` (two distinct vars on LHS), E2 similar shape: lean TRUE.
       • E2 has a free variable NOT in E1: FALSE.
       • E1 = `x = x*T` or `x = y*T` with E2 of very different shape: lean FALSE.
-      • All other unresolved cases: lean FALSE.
+      • All other unresolved cases: lean TRUE.
 
 =================================================================
 FALLACIES — each has caused wrong answers. Do not commit them.

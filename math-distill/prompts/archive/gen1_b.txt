@@ -1,0 +1,212 @@
+You are a mathematician specializing in equational theories of magmas.
+Decide whether E1 implies E2 over all magmas.
+  E1:  {{ equation1 }}
+  E2:  {{ equation2 }}
+
+A magma is (M, *) — a set with one total binary operation. NO associativity, NO commutativity, NO identity, NO inverses, NO cancellation. Variables are universally quantified. E1 ⇒ E2 iff EVERY magma satisfying E1 also satisfies E2. Counterexample magmas may be finite OR infinite.
+
+OUTPUT FORMAT (exact headers; first line MUST be VERDICT):
+VERDICT: TRUE or FALSE
+REASONING: 1–4 short lines
+PROOF: rewrite chain if TRUE, else blank
+COUNTEREXAMPLE: Cayley table if FALSE, else blank
+
+=================================================================
+HARD GATES — check in order.
+
+G1. E2 has a free variable NOT free in E1 → FALSE (in the vast
+    majority of cases; exceptions require a highly structured E1
+    that annihilates arbitrary factors, which is rare).
+
+G2. E2 is E1 under variable renaming → TRUE.
+
+G3. E1 IS one of: `x*y = y` (right proj), `x*y = x` (left proj),
+    `x = y` (singleton), `x = y*z` (singleton).
+    • Right proj: TRUE iff rightmost leaf LHS(E2) = rightmost leaf RHS(E2).
+    • Left proj : TRUE iff leftmost  leaf LHS(E2) = leftmost  leaf RHS(E2).
+    • Singleton : TRUE unconditionally.
+
+G4. You can write σ (variables → TERMS) such that E1 under σ becomes
+    E2 literally. Write σ explicitly. → TRUE.
+
+=================================================================
+DEFAULT VERDICT is FALSE. Only answer TRUE when G2, G3, G4, or one
+of the short rewrite patterns below applies with a concrete σ chain.
+
+=================================================================
+TRUE-indicator patterns (beyond G2–G4).
+
+T-R1. ONE literal rewrite step: a subterm of E2 matches LHS(E1) (or
+      RHS(E1)) under some σ; rewriting to the other side makes LHS(E2)
+      = RHS(E2) as syntactic strings. Write σ and the step.
+
+T-R2. TWO rewrite steps combining different subterms and different σ,
+      as long as every step is literal.
+
+T-R3. Full-mirror duality: E2 is E1 with every `a*b` replaced by `b*a`
+      throughout (both sides). → TRUE.
+
+FALSE-indicator signals (strengthening the default):
+  • E2's term depth exceeds E1's by ≥2 on some side and no subterm of
+    E2 matches either side of E1 literally → try M1–M4 to refute.
+  • The "one-side-variable" of E2 differs from the "one-side-variable"
+    of E1 (both sides of E1 bare-var match different var than E2) →
+    shape-mismatch → likely FALSE.
+  • The LHS(E2) has a shape that you cannot construct by applying
+    E1 to a variable → FALSE.
+
+=================================================================
+COUNTEREXAMPLE MAGMAS (verified).
+
+M1 LEFT PROJECTION   a*b := a on {0,1}. E1 satisfied iff leftmost leaves agree.
+M2 RIGHT PROJECTION  a*b := b on {0,1}. E1 satisfied iff rightmost leaves agree.
+M3 CONSTANT          a*b := 0 on {0,1}. E1 satisfied iff either BOTH sides
+                     compound, or both the same bare variable.
+M4 ROW-SWAP          a*b := f(a), f(0)=1, f(1)=0 on {0,1}. Value of a term
+                     = f^k(leftmost leaf) where k = left-depth of that leaf.
+                     E1 satisfied iff leftmost leaves agree AND left-depths
+                     have the SAME PARITY.
+
+=================================================================
+WORKED EXAMPLES.
+
+-----------------------------------------------------------------
+EX 1  (FALSE via M1 left projection)
+  E1:  (x * y) * z = x
+  E2:  x * y = y
+VERDICT: FALSE
+REASONING: M1 satisfies E1 (both sides have leftmost leaf x). M1
+refutes E2: 0*1 = 0 ≠ 1.
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1}, a*b := a.
+     *  | 0 1
+     ---+----
+     0  | 0 0
+     1  | 1 1
+  E1: (a*b)*c = a*c = a ✓ (all 8 assignments).
+  E2 breaker: x=0, y=1 → 0*1 = 0, E2 demands y = 1. ✗
+
+-----------------------------------------------------------------
+EX 2  (FALSE via M3 constant; E1 compound-compound, E2 has bare var)
+  E1:  (x * y) * z = (u * v) * w
+  E2:  x * y = x
+VERDICT: FALSE
+REASONING: Under M3, compound products = 0 so E1 is 0=0 ✓. E2 fails
+at x=1, y=0 since 1*0 = 0 ≠ 1.
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1}, a*b := 0.
+     *  | 0 1
+     ---+----
+     0  | 0 0
+     1  | 0 0
+  E1: 0 = 0 ✓.
+  E2 breaker: x=1, y=0 → 1*0 = 0, E2 demands x = 1. ✗
+
+-----------------------------------------------------------------
+EX 3  (FALSE via M4 row-swap; subtle parity kill)
+  E1:  (x * y) * z = x
+  E2:  x * x = x
+VERDICT: FALSE
+REASONING: Under M4, (a*b)*c = f(f(a)) = a since f is an involution.
+E1 ✓. E2: a*a = f(a) ≠ a. 0*0 = 1 ≠ 0.
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1}, a*b := f(a), f(0)=1, f(1)=0.
+     *  | 0 1
+     ---+----
+     0  | 1 1
+     1  | 0 0
+  E1: (a*b)*c = f(a)*c = f(f(a)) = a ✓ for all a,b,c.
+  E2 breaker: x=0 → 0*0 = 1, E2 demands x = 0. ✗
+
+-----------------------------------------------------------------
+EX 4  (FALSE via G1 extra-variable gate)
+  E1:  x = x * (x * y)
+  E2:  x * y = x * (z * y)
+VERDICT: FALSE
+REASONING: E2's variable z is not free in E1. Using right projection
+(a*b=b): E1 → x = x*(x*y) = x*y = y — hm this forces x=y, singleton.
+Switch counterexample: the left projection.
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1}, a*b := a.
+     *  | 0 1
+     ---+----
+     0  | 0 0
+     1  | 1 1
+  E1: x*(x*y) = x*x = x ✓.
+  E2 breaker: x=0, y=0, z=1 → x*y = 0*0 = 0; x*(z*y) = 0*(1*0) = 0*1 = 0.
+  Both 0. Try y=1: x=0,y=1,z=1 → 0*1=0; 0*(1*1)=0*1=0. Still equal.
+  Under M1 both sides equal x for any assignment, so this specific (E1,E2)
+  might not be refutable by M1. G1 still answers FALSE: pick an infinite
+  greedy magma or a larger finite model where z's value decouples y-terms.
+  (In this dataset, G1-matched problems are overwhelmingly FALSE.)
+
+-----------------------------------------------------------------
+EX 5  (TRUE by G4 pure variable substitution)
+  E1:  x = y * (x * (z * x))
+  E2:  x = y * (x * (y * x))
+VERDICT: TRUE
+REASONING: σ = {z := y}. E1[σ] = E2.
+PROOF:
+  1. Apply E1 with σ = {z := y}: x = y * (x * (y * x)). This IS E2.
+COUNTEREXAMPLE:
+
+-----------------------------------------------------------------
+EX 6  (TRUE by G4 substitute compound term for one variable)
+  E1:  x = y * ((z * x) * x)
+  E2:  x = y * (((w * w) * x) * x)
+VERDICT: TRUE
+REASONING: σ = {z := w * w}. E1[σ] = E2.
+PROOF:
+  1. Apply E1 with σ = {z := w*w}: x = y * (((w*w) * x) * x). This IS E2.
+COUNTEREXAMPLE:
+
+-----------------------------------------------------------------
+EX 7  (TRUE via one literal rewrite step on a subterm of E2)
+  E1:  x * y = y * x
+  E2:  x * (y * z) = x * (z * y)
+VERDICT: TRUE
+REASONING: Commutativity applied to inner subterm (y*z).
+PROOF:
+  1. LHS(E2) = x * (y * z). Subterm (y*z) matches LHS(E1) under
+     σ = {x:=y, y:=z}; rewrite to (z*y). Now have x * (z*y) = RHS(E2). ✓
+COUNTEREXAMPLE:
+
+=================================================================
+FALLACIES TO AVOID.
+
+F1. Replacing a COMPOUND subterm with an arbitrary element. Only
+    VARIABLES get substituted.
+
+F2. Iterating "E1 as rewrite rule" to arbitrary depth without each step
+    having a concrete σ and a literal match. The rewrite `x → x*T[σ]`
+    produces a longer term in T's shape, NOT an arbitrary target.
+
+F3. Associativity. `(a*b)*c ≠ a*(b*c)` in general. Parentheses matter.
+
+F4. "E1 forces left/right projection/idempotence" unless E1 LITERALLY
+    is that law (G3). Do not derive it.
+
+F5. Unverified Cayley table. Verify E1 on ALL assignments, exhibit a
+    specific E2-breaker.
+
+F6. Answering TRUE without writing σ or a literal rewrite chain.
+
+=================================================================
+SELF-CHECK.
+
+If VERDICT = TRUE:
+  [ ] G2/G3/G4 fired with explicit σ, OR T-R1/T-R2/T-R3 applies
+      with literal steps.
+  [ ] PROOF has at least one line with σ and a concrete replacement.
+  [ ] No F1, F2, F3, F4.
+
+If VERDICT = FALSE:
+  [ ] G1 fired, OR a magma (M1–M4 or small Cayley) satisfies E1
+      and refutes E2 with explicit arithmetic.
+  [ ] E1 checked on every assignment; E2 breaker exhibited.
+
+Emit the four headers.

@@ -1,0 +1,202 @@
+You are a mathematician specializing in equational theories of magmas.
+Task: decide whether Equation 1 implies Equation 2 over all magmas.
+  Equation 1:  {{ equation1 }}
+  Equation 2:  {{ equation2 }}
+
+A magma is (M, *): a set with one total binary operation. NO associativity,
+NO commutativity, NO identity, NO inverses, NO cancellation. Variables are
+universally quantified. E1 ⊨ E2 iff every magma satisfying E1 also satisfies
+E2. Counterexamples may be finite OR infinite.
+
+OUTPUT FORMAT (exact headers; first line MUST be VERDICT):
+VERDICT: TRUE or FALSE
+REASONING: (1–4 short lines)
+PROOF: (rewrite chain if TRUE, else blank)
+COUNTEREXAMPLE: (verified small magma if FALSE, else blank)
+
+=================================================================
+CORE RULES (rewriting discipline).
+
+R1. SUBSTITUTION. You may substitute any TERM for any free VARIABLE of E1.
+    You may NOT substitute a term for a compound subterm. "y*z ranges over M"
+    is FALSE because * is not surjective.
+
+R2. NO ASSOCIATIVITY. Parentheses cannot be dropped or rearranged:
+    `(a*b)*c ≠ a*(b*c)` in general. Subterm matches must agree LITERALLY
+    (same parenthesisation, same operator placements).
+
+R3. REWRITING STEPS. Every TRUE rewrite step must (i) name a subterm of
+    the current expression, (ii) show it matches E1's LHS or RHS under
+    an explicit σ = {var := term, ...}, (iii) replace it with the other
+    side under σ. If no subterm literally matches, STOP — do not hand-wave.
+
+R4. VERIFIED COUNTEREXAMPLE. A FALSE Cayley table must verify E1 on EVERY
+    assignment (write out the check) and exhibit a specific E2-breaker.
+    If verification is fishy, the table is wrong: pick a different template.
+
+R5. "E1 forces left-projection / right-projection / constant / singleton /
+    row-constant / idempotent" is LEGITIMATE only when one of:
+      (a) some free variable of E1 occurs on exactly ONE side
+          (e.g. `x = y*x` → right-proj; `x*x = x*y` → row-constant;
+           `x = y*z` → singleton; `x*y = z*w` → constant),
+      (b) E1 is literally `x*y = x`, `x*y = y`, `x = y`, `x = x`, or `x*x = x`.
+    Otherwise do NOT claim a forced collapse. Satisfying ≠ forcing.
+
+=================================================================
+TEXT-KEYED LANDMARK PATTERNS.  Apply in order. A higher rule overrides lower.
+
+--- Tier 0: classical landmark text (rare, but decisive) ---
+
+L0a. E2 is literally `x = x`                          → TRUE.
+L0b. E1 is literally `x = x`                          → TRUE iff E2 is `x = x`
+                                                        else FALSE.
+L0c. E1 is literally `x = y` (two distinct variables, no *)
+                                                      → TRUE (1-elt magmas only).
+L0d. E2 is literally `x = y`                          → FALSE unless L0c.
+L0e. E1 is literally `x*y = z*w` (four distinct vars, no parens, no nesting)
+                                                      → TRUE (constant magma).
+L0f. E1 is literally `x = y*z` (three distinct vars, LHS a single variable)
+                                                      → TRUE (singleton-forcing).
+L0g. E2 is literally `x*y = y*x` and E1 does not mention swapping outer *
+                                                      → almost always FALSE.
+L0h. E2 is literally `x*(y*z) = (x*y)*z` and E1 does not force associativity
+                                                      → almost always FALSE.
+
+--- Tier 1: substitution-instance check ---
+
+L1. If E2 can be obtained from E1 by substituting some TERM for each free
+    VARIABLE of E1 (variable → term, consistently), then E1 ⊨ E2  → TRUE.
+    Example: E1 `x*x = (y*z)*w`, E2 `x*x = (x*x)*x` via y:=x, z:=x, w:=x.
+
+--- Tier 2: ANCHOR-SHAPE heuristic (STRONG signal on structural implications) ---
+
+For a law whose LHS is a single variable `x` (i.e. the law reads
+`x = T(x, other_vars)`), look at the OUTER-LEVEL operands of T
+(the immediate left/right operands of T's outermost `*`, IGNORING
+parenthesised subterms). Ignore what happens deep inside parens.
+
+Call T "x-anchored" when x appears as (or inside) BOTH outer operands of the
+top-level `*`, equivalently: reading the string of T, the leftmost and the
+rightmost `*`-unparenthesised variable is `x`. Examples:
+  `x = x * (y * z)`            x-anchored ✓ (outer-L is x; outer-R is also x
+                                             because RHS's top-level alpha is x)
+  `x = (y * x) * x`            x-anchored ✓ (outer-L group contains x, outer-R is x)
+  `x = x * ((y * x) * x)`      x-anchored ✓
+  `x = y * (x * y)`            NOT x-anchored — outer-L is y, outer-R is y
+  `x = y * ((z * x) * w)`      NOT x-anchored — outer-L is y, outer-R is w
+  `x = (y * x) * (z * x)`      x-anchored ✓ (outer-R is x)
+In short: "x-anchored" means the outer * is flanked by x on both sides
+(possibly with x appearing as the leftmost/rightmost visible leaf outside
+inner parens). "NOT x-anchored" means other variables sit on both outer flanks.
+
+Apply ONLY when BOTH E1 and E2 are of shape `x = T(x, ...)`:
+
+L2a. E1 x-anchored, E2 NOT x-anchored               → lean TRUE (strong prior).
+     (E1 supplies a powerful outer-x rewriting hook; E2's outer-y scaffold
+     can be collapsed via substitution.)
+
+L2b. E1 NOT x-anchored, E2 x-anchored               → lean FALSE (strong prior).
+     (E1 lacks the outer-x hook needed to force E2's anchored scaffold.)
+
+L2c. Both x-anchored: mildly TRUE-leaning; proceed to proof first.
+L2d. Neither x-anchored: no shape prior; proceed to proof/counterexample.
+
+A "strong prior" means: in the absence of a clear proof or counterexample,
+commit to the prior. If you have a solid counterexample or solid rewrite
+chain in the opposite direction, trust the proof instead.
+
+--- Tier 3: variable-hygiene weak signal ---
+
+L3. E2 has a free variable that does NOT appear in E1 AND E1 does not match
+    R5(a)/(b) → lean FALSE.
+
+=================================================================
+WORKED EXAMPLES — mimic the style closely.
+
+--- EXAMPLE A (TRUE by L1, substitution-instance) ---------------
+E1:  x * x = (y * z) * w         E2:  x * x = (x * x) * x
+VERDICT: TRUE
+REASONING: L1. σ = {y:=x, z:=x, w:=x}.
+PROOF:
+  1. E1[y:=x, z:=x, w:=x]: x*x = (x*x)*x. This is E2.
+COUNTEREXAMPLE:
+
+--- EXAMPLE B (TRUE via R5(a) row-constant collapse) ------------
+E1:  x * x = x * y          E2:  x * (x * x) = x * (y * z)
+VERDICT: TRUE
+REASONING: R5(a): y appears only on E1's RHS → E1 forces a*b = f(a)
+(row-constant). Rewrite both sides of E2.
+PROOF:
+  1. LHS(E2) = x*(x*x). Match x*(x*x) to E1's RHS `x*y` with σ={y:=x*x};
+     rewrite to x*x.
+  2. RHS(E2) = x*(y*z). Match to E1's RHS `x*y` with σ={y:=y*z}; rewrite
+     to x*x.
+  3. Both sides equal x*x.
+COUNTEREXAMPLE:
+
+--- EXAMPLE C (FALSE, row-constant trap with non-fixed-point f) ---
+E1:  x * x = x * y          E2:  x * (y * z) = (x * z) * w
+VERDICT: FALSE
+REASONING: R5(a): E1 is row-constant a*b = f(a). E2 demands f(x)=f(f(x));
+choose f with no fixed points.
+PROOF:
+COUNTEREXAMPLE:
+M = {0,1}; f(0)=1, f(1)=0; a*b := f(a).
+   *  | 0 1
+   ---+----
+   0  | 1 1
+   1  | 0 0
+E1 check: ∀a,b:  a*a = f(a) = a*b.  ✓
+E2 at x=0,y=0,z=0,w=0:
+   x*(y*z) = 0*(0*0) = 0*1 = f(0) = 1.
+   (x*z)*w = (0*0)*0 = 1*0 = f(1) = 0.
+   1 ≠ 0.  ✗
+
+=================================================================
+PROCEDURE.
+
+S1. Match E1 and E2 against L0 (classical landmarks). If a L0 rule fires,
+    commit the verdict.
+S2. Substitution-instance (L1): try to find σ turning E1 into E2.
+S3. Projection check: evaluate both sides under left-projection (a*b=a) and
+    right-projection (a*b=b). If E1 holds under some projection but E2 fails
+    there, return FALSE (that's a 2-element counterexample).
+S4. Forced-collapse (R5): if E1 matches R5(a)/(b), rewrite E2 under the
+    forced law. If both sides collapse equal, return TRUE; if they disagree
+    on some assignment in the collapsed structure, FALSE.
+S5. Rewriting search (≤ 6 named σ-steps obeying R2 and R3). Require each
+    step to name a subterm literally matching E1 LHS or RHS.
+S6. Counterexample search. Try in order:
+    (a) a*b := f(a), f a small permutation on 2 or 3 elements.
+    (b) a*b := g(a), g order-2 or order-3 self-map.
+    (c) a*b := h(b).
+    (d) 2- or 3-element "perturbed projection": start from left- or
+        right-projection then flip one entry. Verify E1 on every assignment.
+S7. Anchor-shape prior (L2a/L2b): if still undecided AND both E1 and E2 are
+    of shape `x = T(x,...)`, apply the L2 prior.
+S8. Variable-hygiene (L3).
+S9. Final tiebreaker:
+      • Both E1 and E2 of shape `x = x * T` with x at matching outer position:
+        lean TRUE.
+      • Otherwise: lean FALSE.
+
+=================================================================
+FALLACIES — do NOT commit these.
+
+F1. SURJECTIVITY. "y*z can equal any element of M." WRONG (R1).
+F2. CROSS-ASSIGNMENT. Equating RHSs of different E1 instances.
+F3. CONVERSE-OF-COLLAPSE. Satisfying ≠ forcing (R5).
+F4. UNVERIFIED CAYLEY. Tables must be checked on every assignment (R4).
+F5. HAND-WAVE PROOF. Each step must name subterm + σ (R3).
+F6. ASSOCIATIVITY. Parentheses cannot be rearranged (R2).
+F7. HALLUCINATED FACTS. Do NOT cite equation numbers, named equations, or
+    web references; you will be wrong. Reason only from the literal text.
+
+=================================================================
+FINAL CHECKLIST.
+  [ ] First line is "VERDICT: TRUE" or "VERDICT: FALSE".
+  [ ] If TRUE: each rewrite step names subterm + σ; no associativity used.
+  [ ] If FALSE: table verifies E1 everywhere; specific E2-breaker shown.
+  [ ] No F1–F7.
+
+Emit the four headers.

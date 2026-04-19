@@ -6,9 +6,10 @@ Read these in order before doing anything substantive:
 
 1. `README.md` — harness usage, CLI surface, config schema
 2. `PROBLEM.md` — math background (magmas, equational implication, landmark equations, links to upstream materials)
-3. `prompts/best.txt` — current top scorer (8.1 KB, **65.8% on hard3**)
+3. `prompts/best.txt` — current top scorer (8.9 KB, **68.0% on hard3**, gen1_a winner)
 4. `prompts/iter6.txt` — moderate handcrafted baseline (4.8 KB, 56.0% on hard3)
 5. `prompts/default.txt` — minimal upstream template (also ~56% on hard3)
+6. `prompts/archive/` — prior candidates (pre-gen1 best at 65.8%, gen1_{b,c,d} non-winners)
 
 ## Workflow at a glance
 
@@ -61,8 +62,8 @@ I probed `gpt-oss-120b` directly and watched its responses on hundreds of proble
 - **Pattern recognition >> stepwise reasoning.** Teach the model to recognize TRUE-leaning shapes and FALSE-leaning shapes by exemplar, then commit. Don't ask it to derive.
 - **Tight collapse rules with whitelisted preconditions.** The single biggest source of FPs in our handcrafted prompts was the model writing "E1 forces left-projection" without the precondition holding. Whitelist exactly which E1 shapes license that conclusion.
 - **A small number of carefully chosen worked examples beats a long heuristic essay.** `prompts/best.txt` has 4 exemplars (2 TRUE via substitution chains, 2 FALSE via Cayley tables); they do most of the work.
-- **Strong TRUE bias is OK if T-precision is also high.** `best.txt` says TRUE 91% of the time but its T-precision is good enough to win. Don't try to "balance" T-rec/F-rec at the cost of accuracy.
-- **Over-correcting toward FALSE collapses the model.** Multiple attempts (`v1`, `gemini1`, the LLM-distilled `dist1`/`dist2`) saw the model output FALSE >95% of the time. A 100% FALSE prompt scores 51.2% — barely above coin-flip.
+- **Strong TRUE bias is OK if T-precision is also high.** `best.txt` says TRUE 80–90% of the time but its T-precision is good enough to win. Don't try to "balance" T-rec/F-rec at the cost of accuracy.
+- **Over-correcting toward FALSE collapses the model.** Multiple attempts (`v1`, `gemini1`, the LLM-distilled `dist1`/`dist2`, gen1_b's FALSE-leaning variants) saw the model output FALSE >95% of the time. A 100% FALSE prompt scores 51.2% — barely above coin-flip.
 
 ## Eval harness ergonomics — what I built and why
 
@@ -94,37 +95,66 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 5. **Compare against your best**: `compare runs/hard3_best.jsonl runs/hard3_v9.jsonl --detail`. Look at what you LOST, not just what you gained.
 6. **Rule of thumb**: a prompt that gains 50 problems and loses 45 is usually noise (or two opposite biases). A prompt that gains 30 and loses 5 is signal.
 
-## Ideas to push past 65.8%
+## Gen1 findings (April 2026)
 
-These are the most promising unexplored directions, ranked by potential payoff and feasibility.
+Four parallel tracks were run against the 65.8% baseline. `prompts/best.txt` today is the gen1_a winner at **68.0% (+2.2pp)**. Concrete learnings:
 
-### High-leverage, untried
+### Signal — things that worked
+- **Anti-fallacy exemplar (gen1_a, +~2pp)**: a 20-line FALSE worked example that *names the fallacy* ("y occurs only inside a subterm — do NOT claim that subterm is y-independent") and refutes it with a concrete 3-cycle magma. Anti-fallacy exemplars with concrete counterexamples are the dominant win mechanism.
+- **Lean-TRUE final tiebreaker**: changing the unresolved-case default from FALSE → TRUE is worth ~5pp in the presence of a high-T-precision prompt (confirmed by both gen1_a and gen1_c).
+- **Hard extra-variable gate (gen1_b G1)**: "E2 has a free variable not in E1 → FALSE" is clean, absolute, and model-executable. Not yet ported to `best.txt`.
+- **Row-swap Cayley exemplar (gen1_b EX3)**: M={0,1}, a·b := f(a), f involution — defeats the "(x*y)*z = x forces left-projection" fallacy. Stealable.
+- **Anti-iterated-self-rewrite rule (gen1_b F2)**: when E1 is `x = x * T(...)`, model treats it as an infinite rewrite rule; explicit ban helps.
 
-- **Embed a Hasse-diagram lookup table.** The JSONL provides `eq1_id` and `eq2_id` for every problem. If the cheatsheet contains a compact table of known TRUE/FALSE implications between landmark equation pairs (top-degree nodes in the implication graph: 1, 2, 4, 43, 46, 65, 168, 1485, 1491, 1516, 1571, 1729, 4512, plus their immediate neighbors), the model can look up by ID first and only fall back to reasoning. The full implication dataset is at <https://teorth.github.io/equational_theories/implications/>; subsetting it to ~200-500 high-frequency pairs fits the 10 KB budget and gives free wins where it hits. Caveat: the prompt template currently exposes only `{{equation1}}`/`{{equation2}}`, not the IDs — a small upstream-judge change (or a wrapper that re-renders the prompt with IDs) would be needed.
+### Dead ends — ruled out
+- **Mirror-duality cross-check (gen1_d)**: 60.5%. Model can't reliably execute the swap; adds complexity without signal.
+- **Classical text-keyed landmark table (gen1_c)**: `x = x`, `x = y`, `x*y = y*x`, `x*y = z*w`, associativity, etc. appear in only ~1.3% of hard3 problems. Essentially a no-op. (A structural *anchor-shape* classification of single-variable laws has real base-rate signal, but the model over-applies it as a rule.)
+- **M1–M6 "sweep" procedures (gen1_b v1)**: model skips the procedure and concludes "all pass → TRUE."
+- **Additive TRUE exemplars on balanced prompts (gen1_b v6)**: dropped T-rec 14pp for no obvious reason. Small prompts are fragile — don't add speculatively.
 
-- **Multi-shot self-consistency.** For each problem, ask the model 3 times with `temperature > 0` and take majority vote. Empirically on similar tasks this is worth 5-10pp. Would require modifying the runner to support a `--samples N` flag and judge-aggregation. Triples wall time but Cerebras is fast enough to absorb it.
+### Process — what the good iteration loop looked like
+- The winner found its signal on iter 5 of 6. It regressed on iter 4 before improving. Budget at least 5 iterations per track.
+- Snapshots saved per-run via the harness are essential; gen1_a's intermediate wins were all recoverable from `runs/hard3_gen1_a_*.prompt.txt`.
+- A cutoff (`--cutoff 263 --cutoff-margin 5`) lets obviously-losing runs die early without aborting near-miss contenders.
 
-- **Structured few-shot retrieval.** Currently `best.txt` has 4 fixed exemplars chosen by hand. Instead, precompute a small library of 20-50 exemplars covering distinct problem shapes; at runtime pick the 3-4 nearest neighbors by some structural similarity (variable counts, depth, leftmost/rightmost variable identity). Requires a small Python helper that rewrites the prompt per problem before sending; would fit cleanly into `runner.py` as a hook.
+## Ideas to push past 68.0%
 
-- **Per-shape prompt routing.** For obvious cases (E2 has variable not in E1; E1 is `x=x`; E1 is the singleton law), pick a deterministic answer in code without calling the model at all. ~10-20% of hard3 likely qualifies. Cheap to implement; clear win on F-recall.
+These are the most promising directions, ranked by potential payoff and feasibility.
 
-- **Distillation with a much stronger meta-prompt.** Our LLM-distilled attempts (`dist1`, `dist2`) used naive meta-prompts and scored 49-51%. The paper recipe (https://arxiv.org/abs/2509.20820) is sound; what we did wrong was let the distiller see only failure modes (which over-anchors to FALSE bias). Try: (a) feed it BOTH labeled TRUEs and FALSEs in roughly ground-truth proportion, (b) require it to produce decision rules with worked examples, not just rules, (c) iteratively refine — distill, eval, feed the new failures back, distill again.
+### High-leverage, prompt-only (no harness change)
+
+- **Port gen1_b's survivors onto `best.txt`.** One at a time, measure each:
+  - The hard extra-variable gate ("E2 has free var not in E1 → FALSE").
+  - The row-swap Cayley exemplar defeating (x*y)*z = x left-projection.
+  - The F2 anti-iterated-self-rewrite rule.
+- **More anti-fallacy exemplars in gen1_a's style.** The +2pp from one exemplar suggests there are more frequent failure shapes worth naming and refuting with a concrete tiny magma. Start by running `inspect --filter failures` on `runs/hard3_best.jsonl`, cluster failures by pattern, write a new exemplar for the largest cluster.
+- **Cross-validation across splits.** Train on `data/hard1.jsonl + data/hard2.jsonl` (269 problems), validate on `hard3`. Counters overfitting to hard3 specifically.
+- **normal.jsonl (1000 easier problems) as tuning corpus.** Larger sample → lower bias-estimate variance per iteration.
+
+### High-leverage, requires harness change
+
+- **Multi-shot self-consistency.** Ask the model 3× at `temperature > 0`, take majority vote. Empirically worth 5–10pp on similar tasks. Needs a `--samples N` flag + aggregation. Triples wall time but Cerebras is fast enough.
+- **Embed a Hasse-diagram lookup table BY ID.** gen1_c ruled out text-keyed landmarks (~1.3% coverage). An ID-keyed table could cover more pairs if the prompt template were extended to expose `{{eq1_id}}` / `{{eq2_id}}`. The full implication dataset is at <https://teorth.github.io/equational_theories/implications/>; a ~200–500-pair subset fits in 10 KB.
+- **Structured few-shot retrieval.** Precompute 20–50 exemplars; at runtime pick 3–4 by structural similarity. Fits as a runner hook.
+- **Per-shape prompt routing in code.** Hard extra-variable mismatch, `E1 = x=x`, singleton law etc. should never reach the model — deterministic verdict. ~10–20% of hard3 likely qualifies.
 
 ### Medium-leverage
 
-- **Cross-validation across splits**. Train the cheatsheet against `data/hard1.jsonl + data/hard2.jsonl` (269 problems), validate on `data/hard3.jsonl` (400). This avoids overfitting to hard3 specifically, which we've been doing. The leaderboard will show whether a prompt generalizes.
+- **Decompose into sub-tasks the model is reliable on.** Instead of "answer TRUE/FALSE," ask "does E1 hold in left-projection?", "does E2 hold in left-projection?", "...right-projection?", combine in code. Runner change.
+- **Distillation with a corrected meta-prompt.** Prior `dist1`/`dist2` at 49–51% used naive meta-prompts. The paper recipe (https://arxiv.org/abs/2509.20820): feed both TRUEs and FALSEs in ground-truth proportion, require worked examples not just rules, iteratively refine.
 
-- **Try `data/normal.jsonl` (1000 easier problems)** as a tuning corpus. Larger sample → more stable bias estimates → lower variance per iteration.
+### Ruled out (don't re-investigate)
 
-- **Decompose into sub-tasks the model is reliable on**. Instead of "answer TRUE/FALSE," ask: "evaluate E1 in left-projection: does it hold?" then "evaluate E2 in left-projection: does it hold?" then combine in code. Three weak signals with low individual error can outperform one direct answer. This is a runner change, not a prompt change.
-
-- **Mirror duality augmentation**. For every problem, also ask the mirror (swap `a*b` for `b*a` everywhere) and require both verdicts to agree. Disagreement → flag as low-confidence, default to FALSE.
+- Mirror-duality dual-verdict (gen1_d, 60.5%): model can't execute the swap reliably.
+- Classical text-keyed landmark table (gen1_c): ~1.3% coverage on hard3.
+- Multi-step "sweep" procedures (gen1_b v1): model skips them.
+- Over-correcting toward FALSE (multiple runs): collapses accuracy.
 
 ### Lower priority but interesting
 
 - **Probe-based calibration**: for each candidate verdict, ask a separate "are you sure?" call. Combine with logprobs if Cerebras exposes them.
-- **Train a small meta-classifier** on the JSONL responses (input = serialized E1/E2 + model raw response, output = correct/wrong). Use it to flag low-confidence predictions to flip. This requires real training, not just prompting.
-- **Different model entirely**: `llama-3-3-70b-instruct` and `gemma-4-31b-it` are also competition-pinned. They may have different biases that a different cheatsheet can exploit. We've only optimized for `gpt-oss-120b`.
+- **Meta-classifier** over JSONL responses flagging low-confidence predictions to flip. Requires training, not just prompting.
+- **Different model entirely**: `llama-3-3-70b-instruct` and `gemma-4-31b-it` have different biases; different cheatsheet could exploit. We've only optimized for `gpt-oss-120b`.
 
 ## Drive-agents pattern (when iterating with another Claude)
 
@@ -148,12 +178,14 @@ The `drive-agents` skill in `~/.claude/skills/drive-agents/` documents the tmux 
 - **Don't reference specific equation IDs or named equations** in the cheatsheet — `gpt-oss-120b` will hallucinate.
 - **Don't write long aspirational warning blocks** like "be careful about X." The model will ignore them. Replace with a concrete decision rule.
 - **Don't add tests in the cheatsheet that the model can't actually execute** (LP/RP/constant-magma evaluations on novel laws). It will pretend it ran them and emit a fabricated result.
-- **Don't optimize for "balanced" T-rec/F-rec** as a goal. Optimize for accuracy. The bias profile of `best.txt` (T-rec 88, F-rec 44) is fine because TRUE-precision is high enough.
+- **Don't optimize for "balanced" T-rec/F-rec** as a goal. Optimize for accuracy. The bias profile of current `best.txt` (T-rec ~80, F-rec ~55) is fine because TRUE-precision is high enough.
 - **Don't rewrite the harness for one-off needs.** The CLI has `score`/`compare`/`inspect`/`leaderboard` for a reason — write a one-liner over those instead of a 50-line Python script.
 
 ## Repository conventions
 
-- All prompts live in `prompts/`. Name them by experiment: `prompts/v9.txt`, `prompts/distill_self_v1.txt`, etc. Update `prompts/best.txt` only when you've beaten the current best on full hard3 with a stable score (run twice).
+- Working prompts live in `prompts/`. Per-generation experiments go under a subdirectory, e.g. `prompts/gen2/a_v1.txt`, `prompts/gen2/a_v2.txt`. **Never overwrite a prior `vN`** — always copy-and-edit into `vN+1` so the iteration history is preserved on disk (the harness also snapshots the prompt text next to each saved run, belt-and-suspenders).
+- `prompts/archive/` holds prior candidates that are no longer driving iteration but are worth keeping for reference (the pre-gen1 best, gen1_{b,c,d}, etc.).
+- Update `prompts/best.txt` only when you've beaten the current best on full hard3 with a stable score (run twice at the same sha).
 - All saved runs live in `runs/`. Auto-named as `runs/{problems_stem}_{prompt_stem}.jsonl`. Don't commit `runs/` (gitignored).
 - Configs in `configs/`. New providers / problem subsets each get a config file.
 - Commit prompts and configs (and `prompts/best.txt`) but not run JSONLs.
