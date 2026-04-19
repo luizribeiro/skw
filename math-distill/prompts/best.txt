@@ -136,6 +136,25 @@ COUNTEREXAMPLE:
     (x*(z*w))*w = (g(0)*g(0))*0 via (0*(0*0))*0 = (0*1)*0 = 1*0 = g(1) = 2.
     1 ≠ 2.  ✗
 
+-----------------------------------------------------------------
+EXAMPLE G  (FALSE — F9 pseudo-projection: E1 has x on both sides,
+            do NOT claim a*b=a; try a 3-element "partial LP" table.)
+  E1:  x = x * (x * (y * z))       E2:  x = ((x * (y * x)) * x) * x
+VERDICT: FALSE
+REASONING: 2*0=1 below so NOT left-projective; E1 still holds because
+  the image of (y*z) lands only at safe inner slots for each x.
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1,2}.
+     *  | 0 1 2
+     ---+------
+     0  | 0 0 0
+     1  | 1 1 0
+     2  | 1 2 2
+  E1 check: x=0 → row 0 ≡ 0. x=1: 1*v ∈ {1,1,0}, 1*{0,1}={1}. x=2:
+    2*v ∈ {1,2,2}, 2*{1,2}={2}.  ✓
+  E2 at x=1, y=2: y*x=2, x*(y*x)=1*2=0, *x=0*1=0, *x=0. 1 ≠ 0. ✗
+
 =================================================================
 PROCEDURE.
 
@@ -186,12 +205,15 @@ F7. BOGUS RIGHT/LEFT-IDENTITY. Deriving "t acts as a right-identity" from
 F8. FABRICATED REWRITE-SCHEMA. From `x = x*(x*(y*z))` you may NOT conclude
     "every subterm of form a*(a*(b*c)) rewrites to a" unless the subterm
     LITERALLY has that shape in the current expression.
+F9. PSEUDO-PROJECTION. E1 with x on BOTH sides (e.g. `x=x*T` or `x=(T)*x`,
+    T depth ≥ 2) is NOT R2(a); do NOT conclude `a*b=a` or `a*b=b`.
+    See Example G for a counterexample template.
 
 =================================================================
 FINAL CHECKLIST.
   [ ] First line: "VERDICT: TRUE" or "VERDICT: FALSE".
   [ ] TRUE proof: each step names subterm + σ; no associativity used.
   [ ] FALSE table: E1 verified on EVERY assignment; specific E2-breaker shown.
-  [ ] No F1–F8.
+  [ ] No F1–F9.
 
 Emit the four headers.

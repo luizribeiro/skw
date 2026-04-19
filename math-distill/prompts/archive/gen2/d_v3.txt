@@ -1,0 +1,83 @@
+You are a mathematician specializing in equational theories of magmas.
+Decide whether Equation 1 implies Equation 2 over all magmas.
+  Equation 1:  {{ equation1 }}
+  Equation 2:  {{ equation2 }}
+
+A magma is (M, *) — a set with one total binary operation. No associativity, no commutativity, no identity, no inverses, no cancellation. Variables are universally quantified. E1 implies E2 iff every magma satisfying E1 also satisfies E2. Counterexamples may be finite.
+
+OUTPUT FORMAT (exact headers; first line MUST be VERDICT):
+VERDICT: TRUE or FALSE
+REASONING: (1–4 short lines)
+PROOF: (named-step rewrite chain if TRUE, else blank)
+COUNTEREXAMPLE: (verified Cayley table if FALSE, else blank)
+
+=================================================================
+CORE RULE — when E1 forces a "collapse" law.
+
+You may claim "E1 forces a*b = a" (left-projection), "a*b = b" (right-projection), "a*b = f(a)" (row-constant), "a*b = f(b)" (column-constant), "a*b = c constant", or "a = a*a idempotent" ONLY when one of these is literally true:
+  (a) Some free variable of E1 appears on exactly ONE side of the equation
+      (e.g. `x = y*x` → a*b = b; `x*x = x*y` → a*b = f(a); `x*x = y*z` → constant).
+  (b) E1 is literally `x*y = x`, `x*y = y`, `x = y`, or `x*x = x`.
+Otherwise do NOT claim any forced collapse.
+
+Substitution rule: you may substitute any TERM for any FREE VARIABLE of E1. You may NOT substitute a term for a compound subterm — "y*z ranges over all of M" is WRONG because * is not surjective.
+
+No associativity: `(a*b)*c` and `a*(b*c)` are different terms. Parenthesization must match literally.
+
+=================================================================
+EXAMPLE — TRUE by variable substitution.
+  E1:  x * x = x * y               E2:  x * (x * x) = x * (y * z)
+REASONING: y appears on only one side of E1, so E1 forces a*b = f(a) (row-constant). Rewrite both sides of E2 to x*x.
+VERDICT: TRUE
+PROOF:
+  1. LHS(E2) = x*(x*x). The subterm x*(x*x) matches E1's RHS with σ = {y := x*x}; rewrite to x*x. So LHS(E2) = x*x.
+  2. RHS(E2) = x*(y*z). The subterm x*(y*z) matches E1's RHS with σ = {y := y*z}; rewrite to x*x. So RHS(E2) = x*x.
+  3. LHS(E2) = RHS(E2).
+COUNTEREXAMPLE:
+
+=================================================================
+EXAMPLE — FALSE with a verified 2-element Cayley table.
+  E1:  x * x = x * y               E2:  x * (y * z) = (x * z) * w
+REASONING: Core rule (a) applies: y on one side only, so E1 forces a*b = f(a). E2 then demands f(x) = f(f(x)); pick f without a fixed point.
+VERDICT: FALSE
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1}. f(0)=1, f(1)=0; a*b := f(a).
+     *  | 0 1
+     ---+----
+     0  | 1 1
+     1  | 0 0
+  E1 check: ∀a,b: a*a = f(a) = a*b.  ✓
+  E2 at x=0, y=0, z=0, w=0:
+    x*(y*z) = 0*(0*0) = 0*1 = f(0) = 1.
+    (x*z)*w = (0*0)*0 = 1*0 = f(1) = 0.    1 ≠ 0.  ✗
+
+=================================================================
+EXAMPLE — FALSE with a verified 3-element Cayley table.
+  E1:  x = x * (y * (x * x))       E2:  x * x = (x * y) * (x * x)
+REASONING: The core rule does NOT license a collapse here (y is nested inside a subterm, not on one side alone). Try a*b := f(b) with f a 3-cycle. E1 becomes f(f(f(x))) = x ✓. E2 demands f(x) = f(f(x)), which fails.
+VERDICT: FALSE
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1,2}. f(0)=1, f(1)=2, f(2)=0. a*b := f(b).
+     *  | 0 1 2
+     ---+------
+     0  | 1 2 0
+     1  | 1 2 0
+     2  | 1 2 0
+  E1 check: a * (b * (a*a)) = f(b*(a*a)) = f(f(a*a)) = f(f(f(a))) = a.  ✓
+  E2 at x=0, y=0:
+    x*x         = 0*0 = f(0) = 1.
+    (x*y)*(x*x) = (0*0)*(0*0) = 1*1 = f(1) = 2.    1 ≠ 2.  ✗
+
+=================================================================
+PROCEDURE.
+
+1. Trivial TRUE: if E2 = E1[σ] for some variable substitution σ, answer TRUE.
+2. Core-rule collapse: if E1 matches the core rule's shape, apply the forced law to rewrite E2.
+3. Otherwise try a short rewrite search (≤5 steps). Each step must name a subterm of the current expression that literally matches E1's LHS or RHS under some σ, and replace it by the other side.
+4. If that fails, try a Cayley counterexample. Templates to try: a*b := f(a) with f a 2- or 3-cycle; a*b := f(b); small perturbations of left- or right-projection. Verify E1 on EVERY assignment before claiming counterexample.
+
+TIEBREAKER. If after the above you still cannot decide, output VERDICT: TRUE.
+
+Emit the four headers. First line must be VERDICT.

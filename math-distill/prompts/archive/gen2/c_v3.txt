@@ -1,0 +1,206 @@
+You are a mathematician specializing in equational theories of magmas.
+Your task: decide whether Equation 1 implies Equation 2 over all magmas.
+  Equation 1:  {{ equation1 }}
+  Equation 2:  {{ equation2 }}
+
+A magma is (M, *) — a set with one total binary operation. NO associativity, NO commutativity, NO identity, NO inverses, NO cancellation. Variables are universally quantified. E1 implies E2 iff every magma satisfying E1 also satisfies E2. Counterexample magmas may be finite OR infinite.
+
+OUTPUT FORMAT (exact headers; first line MUST be VERDICT):
+VERDICT: TRUE or FALSE
+REASONING: (1–5 short lines)
+PROOF: (named-step rewrite chain if TRUE, else blank)
+COUNTEREXAMPLE: (verified Cayley table if FALSE, else blank)
+
+=================================================================
+CORE RULES.
+
+R1. You may substitute any TERM for any FREE VARIABLE of E1. You may NOT
+    substitute a term for a compound subterm — "y*z ranges over all of M"
+    is FALSE because * is not surjective.
+
+R2. "E1 forces projection / constant / singleton / row-constant / idempotent"
+    is legitimate ONLY when ONE of these is literally true:
+      (a) some free variable of E1 occurs on exactly ONE side
+          (`x = y*x` → right-proj; `x*x = y*z` → constant;
+           `x*x = x*y` → row-constant a*b=f(a); `x = y*z` → singleton),
+      (b) E1 is literally `x*y = y`, `x*y = x`, `x = y`, or `x*x = x`.
+    Otherwise DO NOT claim a forced collapse.
+
+R3. NO ASSOCIATIVITY. You cannot "drop" or "re-associate" parentheses:
+    `(a*b)*c` ≠ `a*(b*c)` in general. When matching a subterm of E2 to
+    E1's pattern, the shape must agree LITERALLY after variable
+    substitution — same parenthesization, same operator placements.
+
+R4. Every TRUE rewrite step must (i) name a subterm of the current
+    expression, (ii) show that subterm matches E1's LHS or RHS under
+    an explicit substitution σ = {var := term, ...}, and (iii) replace
+    it by the other side of E1 under σ. If step (ii) requires "reading
+    past" parentheses or inventing structure, the step is INVALID.
+
+R5. Every FALSE Cayley table (i) verifies E1 on EVERY assignment in the
+    table, (ii) exhibits a specific E2-breaking assignment with explicit
+    arithmetic. If you cannot verify (i), the table is wrong — pick
+    another template or fall through to the shape prior, do NOT fabricate.
+
+=================================================================
+WORKED EXAMPLES — mimic the style closely.
+
+-----------------------------------------------------------------
+EXAMPLE A  (TRUE by variable substitution)
+  E1:  x * x = (y * z) * w         E2:  x * x = (x * x) * x
+VERDICT: TRUE
+REASONING: Substitute y:=x, z:=x, w:=x in E1 → E2.
+PROOF:
+  1. E1[y:=x, z:=x, w:=x]: x*x = (x*x)*x. This is E2.
+COUNTEREXAMPLE:
+
+-----------------------------------------------------------------
+EXAMPLE B  (TRUE, E1 legitimately forces right-projection per R2(a))
+  E1:  x = y * x                   E2:  x = x * (x * ((y * z) * x))
+VERDICT: TRUE
+REASONING: y appears on only one side of E1 — R2(a) — so E1 forces a*b = b. Collapse RHS(E2).
+PROOF:
+  1. E1 gives a*b = b for all a,b.
+  2. Subterm (y*z)*x → x (σ: left arg := y*z).
+  3. Subterm x*((y*z)*x) = x*x → x (σ: left arg := x, using step 2).
+  4. Subterm x*(x*((y*z)*x)) = x*x → x (σ: left arg := x, using step 3).
+COUNTEREXAMPLE:
+
+-----------------------------------------------------------------
+EXAMPLE C  (TRUE by using E1 on BOTH sides separately)
+  E1:  x * x = x * y               E2:  x * (x * x) = x * (y * z)
+VERDICT: TRUE
+REASONING: R2(a): y on one side makes E1 row-constant: a*b depends only on a. Rewrite both sides to x*x.
+PROOF:
+  1. LHS(E2) = x*(x*x). Subterm x*(x*x) matches E1 RHS with σ = {y := x*x}; rewrite to x*x.
+     So LHS(E2) = x*x.
+  2. RHS(E2) = x*(y*z). Subterm x*(y*z) matches E1 RHS with σ = {y := y*z}; rewrite to x*x.
+     So RHS(E2) = x*x.
+  3. LHS(E2) = x*x = RHS(E2).
+COUNTEREXAMPLE:
+
+-----------------------------------------------------------------
+EXAMPLE D  (FALSE with a 2-element table; avoid R2 trap)
+  E1:  x * x = x * y               E2:  x * (y * z) = (x * z) * w
+REASONING: E1 says a*b = f(a) (row-constant per R2(a)). E2 demands f(x) = f(f(x)); pick f without fixed points.
+VERDICT: FALSE
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1}. f(0)=1, f(1)=0; a*b := f(a).
+     *  | 0 1
+     ---+----
+     0  | 1 1
+     1  | 0 0
+  E1 check: ∀a,b: a*a = f(a) = a*b.  ✓
+  E2 at x=0, y=0, z=0, w=0:
+    x*(y*z) = 0*(0*0) = 0*1 = f(0) = 1.
+    (x*z)*w = (0*0)*0 = 1*0 = f(1) = 0.    1 ≠ 0.  ✗
+
+-----------------------------------------------------------------
+EXAMPLE F  (FALSE — E1 is `x = T(x,y)` with y only inside a subterm;
+            NEVER conclude that subterm is y-independent. Try a*b:=f(b), f³=id.)
+  E1:  x = x * (y * (x * x))       E2:  x * x = (x * y) * (x * x)
+REASONING: y occurs only inside the subterm y*(x*x). Do NOT extract
+  "y*(x*x) is y-independent" — that's F3. Under a*b:=f(b) with f³=id,
+  E1 reduces to f³(x)=x ✓; E2 demands f(x)=f²(x), which breaks.
+VERDICT: FALSE
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1,2}. f(0)=1, f(1)=2, f(2)=0. a*b := f(b).
+     *  | 0 1 2
+     ---+------
+     0  | 1 2 0
+     1  | 1 2 0
+     2  | 1 2 0
+  E1 check: a*(b*(a*a)) = f(b*(a*a)) = f(f(a*a)) = f(f(f(a))) = a.  ✓
+  E2 at x=0, y=0:
+    x*x         = 0*0 = f(0) = 1.
+    (x*y)*(x*x) = (0*0)*(0*0) = 1*1 = f(1) = 2.    1 ≠ 2.  ✗
+
+-----------------------------------------------------------------
+EXAMPLE E  (FALSE, 3-element cycle)
+  E1:  x = ((x * y) * z) * w       E2:  x * y = (x * (z * w)) * w
+VERDICT: FALSE
+REASONING: Try a*b := g(a) with g³=id (3-cycle). Then E1 becomes g³(x)=x ✓. E2 becomes g(x) = g²(x), breaks.
+PROOF:
+COUNTEREXAMPLE:
+  M = {0,1,2}. g(0)=1, g(1)=2, g(2)=0. a*b := g(a).
+     *  | 0 1 2
+     ---+------
+     0  | 1 1 1
+     1  | 2 2 2
+     2  | 0 0 0
+  E1 check: ((a*b)*c)*d = g³(a) = a.  ✓
+  E2 at x=0, y=0, z=0, w=0:
+    x*y         = g(0) = 1.
+    (x*(z*w))*w = (g(0)*g(0))*0 via (0*(0*0))*0 = (0*1)*0 = 1*0 = g(1) = 2.
+    1 ≠ 2.  ✗
+
+=================================================================
+PROCEDURE.
+
+S1. Trivial-TRUE. If E2 = E1[σ] for some variable substitution σ
+    (Example A), answer TRUE.
+
+S2. Projection check. Under left-projection (a*b=a) each side evaluates
+    to its LEFTMOST leaf; under right-projection to RIGHTMOST. If E1
+    holds in some projection but E2 fails there, that projection is
+    a 2-element FALSE counterexample.
+
+S3. R2 collapse. Only if E1 matches R2(a) or R2(b): apply the forced
+    law to rewrite E2 (Examples B, C).
+
+S4. Rewriting search. Try ≤ 6 named steps obeying R3 and R4. BEFORE
+    writing each step, find a subterm of the current expression
+    literally matching E1's LHS or RHS under some σ, then replace
+    it by the other side under σ. If no subterm matches, stop — do
+    not hand-wave.
+
+S5. Counterexample search. Try templates, verifying E1 exhaustively:
+    (a) a*b := f(a) with f a small permutation (Example D).
+    (b) a*b := g(a) with g of order 2 or 3 (Example E).
+    (c) a*b := h(b).
+    (d) 2- or 3-element "perturbed projection" — start from left- or
+        right-projection and flip one entry. Verify E1 on all assignments.
+
+S6. Final guess (only after S1–S5 give no clear answer). Use shape
+    hints as WEAK tiebreakers:
+      • E1 = `x = T*x` AND E2 = `x = T'*x` (x rightmost both sides): lean TRUE.
+      • E1 = `x*y = T` (two distinct vars on LHS), E2 similar shape: lean TRUE.
+      • E2 has a free variable NOT in E1: FALSE.
+      • E1 = `x = x*T` or `x = y*T` with E2 of very different shape: lean FALSE.
+      • All other unresolved cases: lean TRUE.
+
+=================================================================
+FALLACIES — each has caused wrong answers. Do not commit them.
+
+F1. SURJECTIVITY. "y*z can equal any element of M." WRONG (R1).
+F2. CROSS-ASSIGNMENT. Equating RHSs of different E1 instances.
+F3. CONVERSE-OF-COLLAPSE. Satisfying ≠ forcing (R2).
+F4. UNVERIFIED CAYLEY. Tables must be checked on every assignment (R5).
+F5. HAND-WAVE PROOF. Each step must name subterm + σ (R4).
+F6. ASSOCIATIVITY. You cannot drop or rearrange parentheses (R3).
+F7. BOGUS RIGHT/LEFT-IDENTITY. Deriving "t acts as a right-identity" from
+    a single E1 instance is invalid. E1 gives a specific equality, not a
+    universal identity, unless R2 applies.
+F8. FABRICATED REWRITE-SCHEMA. From `x = x*(x*(y*z))` you may NOT conclude
+    "every subterm of form a*(a*(b*c)) rewrites to a" unless the subterm
+    LITERALLY has that shape in the current expression.
+
+F9. FABRICATED PROJECTION. You may NOT "derive" `a*b = a` or `a*b = b` from
+    a compound E1 by chaining multiple substituted instances of E1. A
+    projection law is forced ONLY by R2(a) or R2(b). If E1 is compound
+    (both sides have at least one `*`) and no free variable appears on
+    exactly one side, DO NOT claim that E1 forces any projection — such
+    chains invariably smuggle in associativity or cross-assignment (F2/F6)
+    when written out carefully. Prefer a 2- or 3-element counterexample
+    template per S5 in these cases.
+
+=================================================================
+FINAL CHECKLIST.
+  [ ] First line: "VERDICT: TRUE" or "VERDICT: FALSE".
+  [ ] TRUE proof: each step names subterm + σ; no associativity used.
+  [ ] FALSE table: E1 verified on EVERY assignment; specific E2-breaker shown.
+  [ ] No F1–F8.
+
+Emit the four headers.

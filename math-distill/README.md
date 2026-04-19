@@ -48,9 +48,9 @@ math-distill/
 ├── prompts/
 │   ├── default.txt         # minimal upstream template — 56.0% on hard3 (400)
 │   ├── iter6.txt           # 4.8 KB handcrafted — 56.0% on hard3 (was the round-1 winner on a misleading 20-problem subset)
-│   ├── best.txt            # 8.9 KB few-shot + anti-fallacy exemplar — 68.0% on hard3 (current best, gen1_a winner)
-│   ├── archive/            # prior candidates (pre-gen1 best, gen1_b/c/d non-winners)
-│   └── gen2/               # per-track gen2 iterations live here (a_v1.txt, a_v2.txt, ...)
+│   ├── best.txt            # 9.8 KB few-shot + anti-fallacy exemplars + F9 rule — 70.5% on hard3 (current best, gen2 b_v3 winner)
+│   ├── archive/            # prior candidates (pre-gen1 best 65.8%, gen1_a 68.0%, gen2/ variants)
+│   └── gen3/               # per-track gen3 iterations live here (a_v1.txt, a_v2.txt, ...)
 ├── runs/                   # (gitignored) JSONL dumps written by `--save`
 ├── src/math_distill/
 │   ├── cli.py              # argparse entry: `run`, `inspect`
@@ -64,7 +64,7 @@ math-distill/
 
 ## Workflow
 
-1. **Pick or edit a cheatsheet** in `prompts/`. `default.txt` is the minimal upstream template, `iter6.txt` a moderate handcrafted version, `best.txt` the current top scorer (68.0% on hard3). Copy one of these to a new versioned file under a per-generation subdirectory (e.g. `prompts/gen2/a_v1.txt`) and iterate. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem. Pass a non-default prompt via `--prompt prompts/...` or by editing `template = ...` in your config.
+1. **Pick or edit a cheatsheet** in `prompts/`. `default.txt` is the minimal upstream template, `iter6.txt` a moderate handcrafted version, `best.txt` the current top scorer (70.5% on hard3). Copy one of these to a new versioned file under a per-generation subdirectory (e.g. `prompts/gen3/a_v1.txt`) and iterate. Keep it ≤10 KB. Any `{{equation1}}` / `{{equation2}}` (with or without surrounding spaces) is substituted per-problem. Pass a non-default prompt via `--prompt prompts/...` or by editing `template = ...` in your config.
 2. **Run on a fast host first.** `uv run math-distill run -c configs/fast.toml --limit 20 --save runs/v1.jsonl --verbose`. On Cerebras this takes ~1 s/problem vs ~30 s on DeepInfra. Scores on `fast.toml` are **not** leaderboard-equivalent; use them only for relative comparison between prompt variants.
 3. **Inspect failures** — `uv run math-distill inspect runs/v1.jsonl` shows each failing problem with equations, expected verdict, and the full model response in a framed panel.
 4. **Iterate** — tweak the cheatsheet, rerun, compare results tables.

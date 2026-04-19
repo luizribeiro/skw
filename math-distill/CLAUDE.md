@@ -6,10 +6,10 @@ Read these in order before doing anything substantive:
 
 1. `README.md` — harness usage, CLI surface, config schema
 2. `PROBLEM.md` — math background (magmas, equational implication, landmark equations, links to upstream materials)
-3. `prompts/best.txt` — current top scorer (8.9 KB, **68.0% on hard3**, gen1_a winner)
+3. `prompts/best.txt` — current top scorer (9.8 KB, **70.5% on hard3** — verified ~70.0% on a second run, gen2 b_v3 winner)
 4. `prompts/iter6.txt` — moderate handcrafted baseline (4.8 KB, 56.0% on hard3)
 5. `prompts/default.txt` — minimal upstream template (also ~56% on hard3)
-6. `prompts/archive/` — prior candidates (pre-gen1 best at 65.8%, gen1_{b,c,d} non-winners)
+6. `prompts/archive/` — prior candidates (pre-gen1 best 65.8%, gen1_a winner 68.0%, gen2/ tracks including a/c/d non-winners and b's v1/v2/v4)
 
 ## Workflow at a glance
 
@@ -95,9 +95,28 @@ Saved JSONL records carry a `prompt_sha` so leaderboard / compare can detect whe
 5. **Compare against your best**: `compare runs/hard3_best.jsonl runs/hard3_v9.jsonl --detail`. Look at what you LOST, not just what you gained.
 6. **Rule of thumb**: a prompt that gains 50 problems and loses 45 is usually noise (or two opposite biases). A prompt that gains 30 and loses 5 is signal.
 
-## Gen1 findings (April 2026)
+## Gen2 findings (April 2026)
 
-Four parallel tracks were run against the 65.8% baseline. `prompts/best.txt` today is the gen1_a winner at **68.0% (+2.2pp)**. Concrete learnings:
+Four parallel tracks were run against the 68.0% gen1_a baseline. `prompts/best.txt` today is the gen2 b_v3 winner at **70.5% (+2.5pp)**, verified at 70.0% on a second run. Key learnings:
+
+### Signal — what worked
+- **Anti-fallacy exemplar (b_v3, +1.5pp on top of F9)**: a 3-element Cayley table BRUTE-FORCE VERIFIED against 11 of the 87 FPs in the current best, targeting the pseudo-projection cluster. Use a computational tool to verify the table; do NOT write exemplars the model will just copy without the table actually refuting them.
+- **F9 rule (pseudo-projection, +1.0pp alone)**: "E1 with x on BOTH sides (e.g. `x=x*T` or `x=(T)*x`, T depth ≥ 2) is NOT R2; do NOT conclude `a*b=a` or `a*b=b`." Tight, single-pattern rule paired with an exemplar.
+- **Failure clustering first**: read `runs/hard3_best.jsonl --filter failures`, count the recurring fallacy patterns, pick the largest cluster to target — then verify any counterexample empirically before adding.
+
+### Confirmed dead ends
+- **Porting rules from losing prompts**: gen1_b's three "survivors" (extra-var gate, row-swap Cayley, F2) all regress when grafted onto `best.txt`. Extra-var gate −4.6pp; row-swap exemplar −6.9pp (redundant with existing EXAMPLE D); F2 noise. `best.txt` is a tight local optimum; single additions from elsewhere don't compose.
+- **Cross-validation on hard1+hard2 (gen2-c)**: best.txt scores 52.8% on hard12 vs 68.0% on hard3 — a 15pp generalization gap. We may be overfitting. Private-test performance is uncertain. No prompt beat baseline on hard12.
+- **Ultra-tight rebuild (gen2-d)**: 4.4 KB from scratch reaches 66.2% (−1.8pp, half the size). The core 66pp is carried by task statement + output format + core collapse rule + 2–3 exemplars; the last 2pp is the *ecosystem* (shape hints + fallacy list + mutually reinforcing exemplars calibrating F-rec). Alternate local optimum with more headroom, but no direct gain.
+
+### Process lessons
+- **Fix your harness before spawning agents.** `--max-errors=10` was killing gen2 runs mid-flight on Cerebras 429s (a transient failure). Reclassifying `ApiError` as transient + defaulting `--max-errors=0` let b_v3's full run complete; before the fix, it was aborting at n=129.
+- **"Don't stack" is real**: v1 added an exemplar with "do NOT" warning language → −3pp (leaked into unrelated cases). v4 added an F10 rule on top of the v3 winner → −0.8pp (rule stacking interference).
+- **Run twice at the same sha before trusting a winner.** b_v3 scored 70.5% and 70.0% on two runs.
+
+## Gen1 findings (earlier)
+
+Four parallel tracks were run against the 65.8% baseline. Gen1_a winner reached **68.0% (+2.2pp)**. Learnings:
 
 ### Signal — things that worked
 - **Anti-fallacy exemplar (gen1_a, +~2pp)**: a 20-line FALSE worked example that *names the fallacy* ("y occurs only inside a subterm — do NOT claim that subterm is y-independent") and refutes it with a concrete 3-cycle magma. Anti-fallacy exemplars with concrete counterexamples are the dominant win mechanism.
@@ -117,7 +136,7 @@ Four parallel tracks were run against the 65.8% baseline. `prompts/best.txt` tod
 - Snapshots saved per-run via the harness are essential; gen1_a's intermediate wins were all recoverable from `runs/hard3_gen1_a_*.prompt.txt`.
 - A cutoff (`--cutoff 263 --cutoff-margin 5`) lets obviously-losing runs die early without aborting near-miss contenders.
 
-## Ideas to push past 68.0%
+## Ideas to push past 70.5%
 
 These are the most promising directions, ranked by potential payoff and feasibility.
 
